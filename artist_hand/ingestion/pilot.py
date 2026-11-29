@@ -28,7 +28,7 @@ from artist_hand.datasets.manifest import (
     ImageRecord,
     StudyRole,
 )
-from artist_hand.ingestion import nga, rijksmuseum
+from artist_hand.ingestion import met, nga, rijksmuseum
 from artist_hand.ingestion.http import Fetcher
 from artist_hand.preprocessing.scale import pixels_per_mm
 
@@ -87,18 +87,26 @@ def survey(config: dict, nga_tables: Path, nga_revision: str, out: Path) -> dict
         source_record=f"NationalGalleryOfArt/opendata@{nga_revision}",
     )
     found += rijksmuseum.candidates(
-        Fetcher(rijksmuseum.HOSTS),
+        Fetcher(rijksmuseum.HOSTS, min_interval_s=0.1),
         {key: spec["rijksmuseum"] for key, spec in artists.items()},
         retrieved_on=today,
     )
+    met_artists = {key: spec["met"] for key, spec in artists.items() if "met" in spec}
+    if met_artists:
+        found += met.candidates(
+            Fetcher(met.HOSTS, min_interval_s=0.5), met_artists, retrieved_on=today
+        )
     entries = [candidate.to_json() for candidate in found]
     check_forbidden(entries, config, ChallengeRegistry.from_json(CHALLENGE_FILE))
     eligible = [e["native_pixels_per_mm"] for e in entries if e["exclusion_reason"] is None]
-    working = choose_working_scale(eligible, config["working_scale"])
+    by_rule = choose_working_scale(eligible, config["working_scale"])
+    # Later corpus versions keep the scale fixed by decision 0002 so that features stay comparable.
+    working = float(config["working_scale"].get("fixed_px_per_mm", by_rule))
     result = {
         "dataset_version": config["dataset_version"],
         "surveyed_on": today,
         "working_scale_px_per_mm": working,
+        "working_scale_by_rule_px_per_mm": by_rule,
         "working_scale_rule": config["working_scale"],
         "candidates": entries,
     }
@@ -108,17 +116,26 @@ def survey(config: dict, nga_tables: Path, nga_revision: str, out: Path) -> dict
 
 
 def derivative_url(entry: dict, px_per_mm: float) -> str:
+    if not entry.get("iiif_base"):
+        return entry["image_url"]  # no resize service: the published original
     width = round(px_per_mm * entry["width_mm"])
     return f"{entry['iiif_base']}/full/{width},/0/default.jpg"
 
 
-def _reason(entry: dict, target: float) -> str | None:
+def _reason(entry: dict, target: float, working: float) -> str | None:
+    """Why a surveyed painting is not used, or None.
+
+    IIIF sources are asked for a derivative at ``target`` and must hold that
+    natively. Sources without a resize service deliver their original, which
+    only has to reach the working scale (decision 0004).
+    """
     if entry["exclusion_reason"]:
         return entry["exclusion_reason"]
-    if entry["native_pixels_per_mm"] < target:
+    needed = target if entry.get("iiif_base") else working
+    if entry["native_pixels_per_mm"] < needed:
         return (
             f"native scale {entry['native_pixels_per_mm']:.1f} px/mm is below the "
-            f"{target:.1f} px/mm needed for the working scale"
+            f"{needed:.1f} px/mm needed for the working scale"
         )
     return None
 
@@ -129,13 +146,13 @@ def build(config: dict, survey_path: Path, images: Path, out: Path, max_seconds:
     registry = ChallengeRegistry.from_json(CHALLENGE_FILE)
     check_forbidden(data["candidates"], config, registry)
     target = data["working_scale_px_per_mm"] * data["working_scale_rule"]["server_oversampling"]
-    fetcher = Fetcher(nga.HOSTS | rijksmuseum.HOSTS, timeout_s=120)
+    fetcher = Fetcher(nga.HOSTS | rijksmuseum.HOSTS | met.HOSTS, timeout_s=120)
     images.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     missing = 0
     records: list[ArtworkRecord] = []
     for entry in data["candidates"]:
-        reason = _reason(entry, target)
+        reason = _reason(entry, target, data["working_scale_px_per_mm"])
         image_records: tuple[ImageRecord, ...] = ()
         if reason is None:
             path = images / f"{entry['artwork_id']}.jpg"
@@ -161,7 +178,9 @@ def build(config: dict, survey_path: Path, images: Path, out: Path, max_seconds:
                 image_records = (
                     ImageRecord(
                         image_url=url,
-                        iiif_info_url=f"{entry['iiif_base']}/info.json",
+                        iiif_info_url=(
+                            f"{entry['iiif_base']}/info.json" if entry.get("iiif_base") else None
+                        ),
                         rights_statement=entry["rights_statement"],
                         licence_url=entry["licence_url"],
                         credit_line=entry["credit_line"],

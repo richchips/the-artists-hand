@@ -64,6 +64,7 @@ class Candidate:
     retrieved_on: str
     source_record: str
     notes: list[str] = field(default_factory=list)
+    image_url: str | None = None  # direct image, for sources without IIIF
 
     def native_pixels_per_mm(self) -> float | None:
         """Native scale, or None when dimensions are missing, framed or inconsistent."""
@@ -83,7 +84,7 @@ class Candidate:
         """Why this candidate cannot be a reference work, or None if it can."""
         if self.attribution_status is not AttributionStatus.ACCEPTED:
             return f"attribution is '{self.artist_as_catalogued}' ({self.attribution_status.value})"
-        if not self.iiif_base:
+        if not self.iiif_base and not self.image_url:
             return "no openly available image"
         if not self.rights_statement:
             return "no rights statement for the image"
