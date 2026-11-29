@@ -268,3 +268,94 @@ def test_pilot_v2_keeps_every_v1_painting_unchanged_and_adds_a_third_institution
     assert not any("vermeer" in r.artist_as_catalogued.lower() for r in v2.records)
     for record in usable:
         assert record.image_pixels_per_mm(record.images[0]) >= 4.0
+
+
+def _smk(production=None, part="Netto", public=True, iiif=True):
+    return {
+        "object_number": "SYN1", "public_domain": public, "has_image": True,
+        "rights": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "image_iiif_id": "https://iip.smk.dk/iiif/jp2/SYNTHETIC.jp2" if iiif else None,
+        "image_native": "https://api.smk.dk/api/v1/download/SYNTHETIC.jpg",
+        "image_width": 4000, "image_height": 5000,
+        "titles": [{"title": "SYNTHETIC"}], "techniques": ["Olie på lærred"],
+        "production_date": [{"start": "1660-01-01T00:00:00.000Z", "end": "1665-12-31T00:00:00.000Z"}],
+        "production": production or [{"creator": "Painter, Synthetic"}],
+        "dimensions": [
+            {"part": part, "type": "højde", "unit": "centimeter", "value": "50"},
+            {"part": part, "type": "bredde", "unit": "millimeter", "value": "400"},
+        ],
+    }
+
+
+SMK_ACCEPTED = frozenset({"Painter, Synthetic"})
+
+
+def test_smk_item_is_parsed():
+    from artist_hand.ingestion import smk
+
+    c = smk.parse_item(_smk(), "syn", SMK_ACCEPTED, "2026-01-01")
+    assert c.artwork_id == "smk-SYN1" and c.attribution_status is AttributionStatus.ACCEPTED
+    assert (c.height_mm, c.width_mm, c.dimension_basis) == (500.0, 400.0, DimensionBasis.SUPPORT)
+    assert c.iiif_base.endswith("SYNTHETIC.jp2") and c.image_url is None
+    assert (c.date_earliest, c.date_latest) == (1660, 1665)
+    assert c.native_pixels_per_mm() == pytest.approx(10.0) and c.exclusion_reason() is None
+    no_iiif = smk.parse_item(_smk(iiif=False), "syn", SMK_ACCEPTED, "2026-01-01")
+    assert no_iiif.iiif_base is None and no_iiif.image_url.endswith("SYNTHETIC.jpg")
+
+
+@pytest.mark.parametrize(
+    "production",
+    [
+        [{"creator": "Painter, Synthetic", "creator_role": "Kopi efter"}],
+        [{"creator": "Painter, Synthetic", "notes": "Tilskrevet"}],
+        [{"creator": "Painter, Synthetic"}, {"creator": "Other, Hand"}],
+        [{"creator": "Other, Hand", "notes": "tidligere tilskrevet Synthetic Painter"}],
+    ],
+)
+def test_smk_roles_notes_and_second_makers_are_never_accepted(production):
+    from artist_hand.ingestion import smk
+
+    c = smk.parse_item(_smk(production), "syn", SMK_ACCEPTED, "2026-01-01")
+    assert c.attribution_status is not AttributionStatus.ACCEPTED
+
+
+def test_smk_framed_size_and_closed_images_are_not_used():
+    from artist_hand.ingestion import smk
+
+    framed = smk.parse_item(_smk(part="Brutto"), "syn", SMK_ACCEPTED, "2026-01-01")
+    assert framed.exclusion_reason() == "no documented dimensions"
+    closed = smk.parse_item(_smk(public=False), "syn", SMK_ACCEPTED, "2026-01-01")
+    assert closed.exclusion_reason() == "no openly available image"
+
+
+def _cma(qualifier=None, licence="CC0", role="artist"):
+    return {
+        "id": 1, "accession_number": "SYN.1", "share_license_status": licence, "title": "SYNTHETIC",
+        "creation_date_earliest": 1660, "creation_date_latest": 1665, "technique": "oil on canvas",
+        "url": "https://clevelandart.org/art/SYN.1", "creditline": "SYNTHETIC",
+        "creators": [{"description": "Synthetic Painter (Dutch, 1600–1670)", "qualifier": qualifier, "role": role}],
+        "dimensions": {"framed": {"height": 0.9, "width": 0.8}, "unframed": {"height": 0.5, "width": 0.4}},
+        "images": {"full": {"url": "https://openaccess-cdn.clevelandart.org/SYN.1/SYN.1_full.tif",
+                            "width": "4000", "height": "5000"}},
+    }
+
+
+def test_cleveland_record_is_parsed_and_qualifiers_respected():
+    from artist_hand.ingestion import cleveland
+
+    c = cleveland.parse_record(_cma(), "syn", ACCEPTED, "2026-01-01")
+    assert c.artwork_id == "cma-SYN.1" and c.attribution_status is AttributionStatus.ACCEPTED
+    assert (c.height_mm, c.width_mm) == (500.0, 400.0) and c.image_url.endswith("_full.tif")
+    assert c.native_pixels_per_mm() == pytest.approx(10.0) and c.exclusion_reason() is None
+    attributed = cleveland.parse_record(_cma("attributed to"), "syn", ACCEPTED, "2026-01-01")
+    assert attributed.attribution_status is AttributionStatus.ATTRIBUTED
+    other_role = cleveland.parse_record(_cma(role="designer"), "syn", ACCEPTED, "2026-01-01")
+    assert other_role.attribution_status is not AttributionStatus.ACCEPTED
+    closed = cleveland.parse_record(_cma(licence="Copyrighted"), "syn", ACCEPTED, "2026-01-01")
+    assert closed.exclusion_reason() == "no openly available image"
+
+
+def test_fixed_working_scale_survives_a_survey_the_rule_cannot_satisfy():
+    assert pilot.choose_working_scale([12.0] * 10, RULE) == 8.0
+    with pytest.raises(ValueError):
+        pilot.choose_working_scale([1.0] * 10, RULE)
