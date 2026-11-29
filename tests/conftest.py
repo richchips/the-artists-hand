@@ -50,6 +50,7 @@ def make_record(
 ) -> ArtworkRecord:
     fields = dict(
         artwork_id=artwork_id,
+        artist_key="synthetic-a",
         artist_as_catalogued="SYNTHETIC Painter A",
         attribution_status=status,
         role=role,

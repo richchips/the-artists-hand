@@ -1,0 +1,203 @@
+"""Adapter tests. All records below are SYNTHETIC; no network is used."""
+
+import csv
+import json
+
+import pytest
+from conftest import CHALLENGE_FILE, REPO_ROOT
+
+from artist_hand.datasets.lock import ChallengeRegistry, Purpose, select_records
+from artist_hand.datasets.manifest import (
+    AttributionStatus,
+    DatasetManifest,
+    DimensionBasis,
+    StudyRole,
+)
+from artist_hand.ingestion import nga, pilot, rijksmuseum
+from artist_hand.ingestion.candidates import classify_attribution
+from artist_hand.ingestion.http import Fetcher, FetchError
+
+ACCEPTED = frozenset({"Synthetic Painter"})
+
+
+@pytest.mark.parametrize(
+    "statement, expected",
+    [
+        ("Synthetic Painter", AttributionStatus.ACCEPTED),
+        ("  Synthetic   Painter ", AttributionStatus.ACCEPTED),
+        ("attributed to Synthetic Painter", AttributionStatus.ATTRIBUTED),
+        ("Studio of Synthetic Painter", AttributionStatus.STUDIO),
+        ("Rembrandt Workshop (Possibly Synthetic Painter)", AttributionStatus.STUDIO),
+        ("Follower of Synthetic Painter", AttributionStatus.FOLLOWER),
+        ("copy after Synthetic Painter", AttributionStatus.COPY),
+        ("Circle of Synthetic Painter", AttributionStatus.CIRCLE),
+        ("Synthetic Painter, Another Hand", AttributionStatus.UNKNOWN),
+        ("Synthetic Painter (mentioned on object)", AttributionStatus.UNKNOWN),
+        ("Synthetic Painter (II)", AttributionStatus.UNKNOWN),
+    ],
+)
+def test_classify_attribution(statement, expected):
+    assert classify_attribution(statement, ACCEPTED) is expected
+
+
+def test_fetcher_refuses_hosts_outside_allow_list():
+    fetcher = Fetcher(frozenset({"example.org"}))
+    with pytest.raises(FetchError, match="allow-list"):
+        fetcher.get("https://elsewhere.example/x")
+    with pytest.raises(FetchError, match="allow-list"):
+        fetcher.get("http://example.org/x")
+
+
+RULE = {"candidates_px_per_mm": [2, 4, 8], "server_oversampling": 1.5, "minimum_retained_fraction": 0.9}
+
+
+def test_working_scale_is_largest_that_keeps_enough_paintings():
+    assert pilot.choose_working_scale([6.0] * 9 + [3.0], RULE) == 4.0
+    assert pilot.choose_working_scale([12.0] * 10, RULE) == 8.0
+    assert pilot.choose_working_scale([6.0] * 8 + [3.0] * 2, RULE) == 2.0
+
+
+def test_working_scale_fails_loudly_when_nothing_qualifies():
+    with pytest.raises(ValueError):
+        pilot.choose_working_scale([1.0], RULE)
+    with pytest.raises(ValueError):
+        pilot.choose_working_scale([], RULE)
+
+
+def test_forbidden_works_cannot_enter_the_pilot_corpus():
+    registry = ChallengeRegistry.from_json(CHALLENGE_FILE)
+    config = {"forbidden_substrings": ["Vermeer"]}
+    ok = {"artwork_id": "a", "artist_as_catalogued": "Synthetic Painter", "accession_id": "SYN-1"}
+    pilot.check_forbidden([ok], config, registry)
+    for bad in (
+        {**ok, "artist_as_catalogued": "Studio of Johannes Vermeer"},
+        {**ok, "accession_id": "sk-a-1595"},
+    ):
+        with pytest.raises(pilot.ForbiddenWorkError):
+            pilot.check_forbidden([bad], config, registry)
+
+
+def _write(path, header, rows):
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=header)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def test_nga_adapter_on_synthetic_tables(tmp_path):
+    objects = ["objectid", "accessionnum", "title", "beginyear", "endyear", "medium",
+               "attribution", "creditline", "classification"]
+    base = dict(title="SYNTHETIC", beginyear="1660", endyear="1665", medium="oil on canvas",
+                creditline="SYNTHETIC", classification="Painting")
+    _write(tmp_path / "objects.csv", objects, [
+        dict(base, objectid="1", accessionnum="S.1", attribution="Synthetic Painter"),
+        dict(base, objectid="2", accessionnum="S.2", attribution="Studio of Synthetic Painter"),
+        dict(base, objectid="3", accessionnum="S.3", attribution="Synthetic Painter",
+             classification="Drawing"),
+        dict(base, objectid="4", accessionnum="S.4", attribution="Somebody Else"),
+        dict(base, objectid="5", accessionnum="S.5", attribution="Synthetic Painter"),
+    ])
+    dims = ["objectid", "element", "dimensiontype", "dimension", "unitname"]
+    _write(tmp_path / "objects_dimensions.csv", dims, [
+        dict(objectid="1", element="framed", dimensiontype="height", dimension="90", unitname="centimeters"),
+        dict(objectid="1", element="framed", dimensiontype="width", dimension="80", unitname="centimeters"),
+        dict(objectid="1", element="overall", dimensiontype="height", dimension="50", unitname="centimeters"),
+        dict(objectid="1", element="overall", dimensiontype="width", dimension="40", unitname="centimeters"),
+        dict(objectid="5", element="framed", dimensiontype="height", dimension="90", unitname="centimeters"),
+        dict(objectid="5", element="framed", dimensiontype="width", dimension="80", unitname="centimeters"),
+    ])
+    images = ["iiifurl", "viewtype", "sequence", "width", "height", "openaccess", "depictstmsobjectid"]
+    _write(tmp_path / "published_images.csv", images, [
+        dict(iiifurl="https://api.nga.gov/iiif/syn-1", viewtype="primary", sequence="0",
+             width="4000", height="5000", openaccess="1", depictstmsobjectid="1"),
+        dict(iiifurl="https://api.nga.gov/iiif/syn-5", viewtype="primary", sequence="0",
+             width="4000", height="5000", openaccess="0", depictstmsobjectid="5"),
+    ])
+    spec = {"syn": {"match": ["Synthetic Painter"], "accepted": ["Synthetic Painter"]}}
+    found = {c.accession_id: c for c in nga.candidates(
+        tmp_path, spec, retrieved_on="2026-01-01", source_record="synthetic")}
+    assert set(found) == {"S.1", "S.2", "S.5"}
+    one = found["S.1"]
+    assert (one.height_mm, one.width_mm, one.dimension_basis) == (500.0, 400.0, DimensionBasis.SUPPORT)
+    assert one.native_pixels_per_mm() == pytest.approx(10.0)
+    assert one.exclusion_reason() is None
+    assert "studio" in found["S.2"].exclusion_reason()
+    assert found["S.5"].iiif_base is None
+    assert found["S.5"].exclusion_reason() == "no openly available image"
+
+
+def _linked_art(statement="Synthetic Painter", part="drager", rights=True):
+    en = [{"id": rijksmuseum.AAT_ENGLISH}]
+    carrier = {
+        "access_point": [{"id": "https://iiif.micr.io/SYNTH/full/max/0/default.jpg"}],
+        "referred_to_by": (
+            [{"_label": "Public Domain", "content": "https://creativecommons.org/publicdomain/mark/1.0/"}]
+            if rights else []
+        ),
+    }
+
+    def dim(axis, value):
+        return {"classified_as": [{"id": "x", "equivalent": [{"id": axis}]}],
+                "identified_by": [{"content": part}],
+                "unit": {"id": rijksmuseum.AAT_CM}, "value": value}
+
+    return {
+        "id": "https://id.rijksmuseum.nl/SYNTHETIC",
+        "identified_by": [
+            {"type": "Identifier", "classified_as": [{"id": rijksmuseum.AAT_ACCESSION}], "content": "SYN-A-1"},
+            {"type": "Name", "language": en, "content": "SYNTHETIC title"},
+        ],
+        "produced_by": {
+            "referred_to_by": [{"language": en, "content": statement}],
+            "timespan": {"begin_of_the_begin": "1660-01-01T00:00:00Z", "end_of_the_end": "1662-12-31T23:59:59Z"},
+        },
+        "dimension": [dim(rijksmuseum.AAT_HEIGHT, "50"), dim(rijksmuseum.AAT_WIDTH, "40.5")],
+        "subject_of": [{"digitally_carried_by": [carrier]}],
+        "made_of": [{"notation": [{"@language": "en", "@value": "canvas"}]},
+                    {"notation": [{"@language": "en", "@value": "oil paint (paint)"}]}],
+    }
+
+
+def test_rijksmuseum_record_is_parsed():
+    c = rijksmuseum.parse_object(_linked_art(), "syn", ACCEPTED, "2026-01-01")
+    assert c.artwork_id == "rijks-SYN-A-1"
+    assert c.attribution_status is AttributionStatus.ACCEPTED
+    assert (c.height_mm, c.width_mm, c.dimension_basis) == (500.0, 405.0, DimensionBasis.SUPPORT)
+    assert (c.date_earliest, c.date_latest) == (1660, 1662)
+    assert c.iiif_base == "https://iiif.micr.io/SYNTH"
+    assert c.licence_url == "https://creativecommons.org/publicdomain/mark/1.0/"
+    assert (c.support, c.medium) == ("canvas", "oil paint (paint)")
+
+
+def test_rijksmuseum_frame_dimensions_are_ignored():
+    c = rijksmuseum.parse_object(_linked_art(part="lijst"), "syn", ACCEPTED, "2026-01-01")
+    assert c.height_mm is None and c.dimension_basis is DimensionBasis.UNKNOWN
+    assert c.exclusion_reason() == "no documented dimensions"
+
+
+def test_rijksmuseum_missing_rights_excludes_the_work():
+    c = rijksmuseum.parse_object(_linked_art(rights=False), "syn", ACCEPTED, "2026-01-01")
+    assert c.exclusion_reason() == "no rights statement for the image"
+
+
+def test_rijksmuseum_qualified_attribution_is_not_accepted():
+    c = rijksmuseum.parse_object(
+        _linked_art("attributed to Synthetic Painter"), "syn", ACCEPTED, "2026-01-01")
+    assert c.attribution_status is AttributionStatus.ATTRIBUTED
+
+
+def test_committed_pilot_manifest_is_valid_and_clean():
+    """The one test that reads real (committed) data: structure only, no claims."""
+    path = REPO_ROOT / "datasets" / "pilot-v1" / "manifest.json"
+    manifest = DatasetManifest.model_validate(json.loads(path.read_text(encoding="utf-8")))
+    registry = ChallengeRegistry.from_json(CHALLENGE_FILE)
+    usable = select_records(manifest, Purpose.TRAINING, registry)
+    assert usable and all(r.role is StudyRole.REFERENCE for r in usable)
+    for record in manifest.records:
+        assert "vermeer" not in record.artist_as_catalogued.lower()
+        assert record.role is not StudyRole.CHALLENGE
+    for record in usable:
+        (image,) = record.images
+        assert record.attribution_status is AttributionStatus.ACCEPTED
+        assert image.rights_statement and image.licence_url
+        assert record.image_pixels_per_mm(image) >= 4.0

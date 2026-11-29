@@ -1,0 +1,194 @@
+{
+  "dataset_version": "pilot-v1",
+  "description": "Pilot corpus for M1: paintings by the reference artists named in BUILD_SPEC.md, from two institutions. Contains no works by, attributed to or associated with Vermeer.",
+  "forbidden_substrings": [
+    "Vermeer"
+  ],
+  "artists": {
+    "de-hooch": {
+      "name": "Pieter de Hooch",
+      "nga": {
+        "match": [
+          "Pieter de Hooch"
+        ],
+        "accepted": [
+          "Pieter de Hooch"
+        ]
+      },
+      "rijksmuseum": {
+        "search": [
+          "Pieter de Hooch"
+        ],
+        "accepted": [
+          "Pieter de Hooch"
+        ]
+      }
+    },
+    "ter-borch": {
+      "name": "Gerard ter Borch",
+      "nga": {
+        "match": [
+          "Gerard ter Borch"
+        ],
+        "accepted": [
+          "Gerard ter Borch the Younger"
+        ]
+      },
+      "rijksmuseum": {
+        "search": [
+          "Gerard ter Borch"
+        ],
+        "accepted": [
+          "Gerard ter Borch (II)"
+        ]
+      }
+    },
+    "metsu": {
+      "name": "Gabriel Metsu",
+      "nga": {
+        "match": [
+          "Gabriel Metsu"
+        ],
+        "accepted": [
+          "Gabriel Metsu"
+        ]
+      },
+      "rijksmuseum": {
+        "search": [
+          "Gabriel Metsu",
+          "Gabriël Metsu"
+        ],
+        "accepted": [
+          "Gabriël Metsu"
+        ]
+      }
+    },
+    "maes": {
+      "name": "Nicolaes Maes",
+      "nga": {
+        "match": [
+          "Nicolaes Maes"
+        ],
+        "accepted": [
+          "Nicolaes Maes"
+        ]
+      },
+      "rijksmuseum": {
+        "search": [
+          "Nicolaes Maes"
+        ],
+        "accepted": [
+          "Nicolaes Maes"
+        ]
+      }
+    },
+    "steen": {
+      "name": "Jan Steen",
+      "nga": {
+        "match": [
+          "Jan Steen"
+        ],
+        "accepted": [
+          "Jan Steen"
+        ]
+      },
+      "rijksmuseum": {
+        "search": [
+          "Jan Steen"
+        ],
+        "accepted": [
+          "Jan Havicksz. Steen"
+        ]
+      }
+    },
+    "dou": {
+      "name": "Gerrit Dou",
+      "nga": {
+        "match": [
+          "Gerrit Dou"
+        ],
+        "accepted": [
+          "Gerrit Dou"
+        ]
+      },
+      "rijksmuseum": {
+        "search": [
+          "Gerrit Dou",
+          "Gerard Dou"
+        ],
+        "accepted": [
+          "Gerrit Dou"
+        ]
+      }
+    },
+    "van-mieris": {
+      "name": "Frans van Mieris",
+      "nga": {
+        "match": [
+          "Frans van Mieris"
+        ],
+        "accepted": [
+          "Frans van Mieris"
+        ]
+      },
+      "rijksmuseum": {
+        "search": [
+          "Frans van Mieris"
+        ],
+        "accepted": [
+          "Frans van Mieris (I)"
+        ]
+      }
+    },
+    "netscher": {
+      "name": "Caspar Netscher",
+      "nga": {
+        "match": [
+          "Caspar Netscher"
+        ],
+        "accepted": [
+          "Caspar Netscher"
+        ]
+      },
+      "rijksmuseum": {
+        "search": [
+          "Caspar Netscher"
+        ],
+        "accepted": [
+          "Caspar Netscher"
+        ]
+      }
+    },
+    "fabritius": {
+      "name": "Carel Fabritius",
+      "nga": {
+        "match": [
+          "Carel Fabritius"
+        ],
+        "accepted": [
+          "Carel Fabritius"
+        ]
+      },
+      "rijksmuseum": {
+        "search": [
+          "Carel Fabritius"
+        ],
+        "accepted": [
+          "Carel Fabritius"
+        ]
+      }
+    }
+  },
+  "working_scale": {
+    "candidates_px_per_mm": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "server_oversampling": 1.5,
+    "minimum_retained_fraction": 0.9
+  }
+}

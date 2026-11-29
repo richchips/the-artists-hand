@@ -79,6 +79,10 @@ class ImageRecord(_Record):
     width_px: int = Field(gt=0)
     height_px: int = Field(gt=0)
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    native_width_px: int | None = Field(
+        default=None, gt=0, description="Full size offered by the source, if larger than retrieved."
+    )
+    native_height_px: int | None = Field(default=None, gt=0)
     shows_whole_painted_surface: bool = Field(
         description="False for details, framed views or images with colour bars."
     )
@@ -95,6 +99,11 @@ class ArtworkRecord(_Record):
     """One original painting and every digital image of it used by the project."""
 
     artwork_id: str = Field(min_length=1, description="Stable project ID; never reused.")
+    artist_key: str = Field(
+        min_length=1,
+        pattern=r"^[a-z0-9-]+$",
+        description="Project label for the artist the record was collected under.",
+    )
     artist_as_catalogued: str = Field(min_length=1)
     attribution_status: AttributionStatus
     role: StudyRole
@@ -145,11 +154,14 @@ class ArtworkRecord(_Record):
     def image_pixels_per_mm(self, image: ImageRecord) -> float | None:
         """Scale of ``image`` in pixels per millimetre, or None if it cannot be trusted.
 
-        None is returned unless the dimensions describe the painted surface, the
-        image shows all of it and nothing else, and the aspect ratios agree.
+        None is returned unless the dimensions describe the painted surface or
+        the unframed support, the image shows all of it and nothing else, and the
+        aspect ratios agree. Support dimensions are accepted because most
+        institutions publish only those; see docs/decisions/0002.
         """
         if (
-            self.dimension_basis is not DimensionBasis.PAINTED_SURFACE
+            self.dimension_basis
+            not in (DimensionBasis.PAINTED_SURFACE, DimensionBasis.SUPPORT)
             or self.height_mm is None
             or self.width_mm is None
             or not image.shows_whole_painted_surface
