@@ -1,6 +1,6 @@
 # Decision 0001: feasibility gate, one-class framing and staged application
 
-Date: 2026-11-29. Status: proposed.
+Date: 2026-11-29. Status: accepted.
 
 ## Context
 A review of the foundation documents found the safeguards sound but identified three gaps: nothing tested whether the Vermeer case is answerable with obtainable data; the case was framed as classification among named contemporaries although the alternative in the literature is an unidentified studio hand; and the application specification was far larger than the evidence it would have to display.
@@ -23,4 +23,4 @@ The Vermeer case may be declared infeasible with open data. The roadmap is reord
 ## Open items
 - Numerical thresholds for the gate (to be fixed at preregistration).
 - Choice of analogue groups.
-- Named author and ORCID in CITATION.cff.
+- ORCID for the named author in CITATION.cff.
