@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite the specific version or commit."
+title: "The Artist's Hand"
+type: software
+authors:
+  - name: "The Artist's Hand contributors"
+repository-code: "https://github.com/richchips/the-artists-hand"
+abstract: "Open-source computational art attribution research platform."
+license: Apache-2.0

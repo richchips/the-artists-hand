@@ -1,0 +1,2 @@
+# Contributing
+Open an issue before major changes. Explain research rationale, expected outcome, data rights, tests and possible confounds. Use a branch and pull request. Include actual test results and reproducibility instructions. Do not upload restricted artwork or personally identifying data. Respect competing interpretations and communicate uncertainty. See AGENTS.md and RESEARCH_PROTOCOL.md.
