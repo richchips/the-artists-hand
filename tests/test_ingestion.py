@@ -201,3 +201,70 @@ def test_committed_pilot_manifest_is_valid_and_clean():
         assert record.attribution_status is AttributionStatus.ACCEPTED
         assert image.rights_statement and image.licence_url
         assert record.image_pixels_per_mm(image) >= 4.0
+
+
+def _met(prefix="", public=True, measurements=None):
+    return {
+        "objectID": 1, "accessionNumber": "SYN.1", "isPublicDomain": public,
+        "primaryImage": "https://images.metmuseum.org/SYNTHETIC.jpg",
+        "classification": "Paintings", "title": "SYNTHETIC",
+        "artistPrefix": prefix, "artistDisplayName": "Synthetic Painter", "artistSuffix": "",
+        "objectBeginDate": 1660, "objectEndDate": 1665, "medium": "Oil on canvas",
+        "measurements": measurements if measurements is not None else [
+            {"elementName": "Framed", "elementMeasurements": {"Height": 90.0, "Width": 80.0}},
+            {"elementName": "Overall", "elementMeasurements": {"Height": 50.0, "Width": 40.0}},
+        ],
+        "creditLine": "SYNTHETIC", "objectURL": "https://www.metmuseum.org/art/collection/search/1",
+    }
+
+
+def test_met_record_is_parsed_and_frame_is_ignored():
+    from artist_hand.ingestion import met
+
+    c = met.parse_object(_met(), "syn", ACCEPTED, "2026-01-01")
+    assert c.artwork_id == "met-SYN.1" and c.attribution_status is AttributionStatus.ACCEPTED
+    assert (c.height_mm, c.width_mm, c.dimension_basis) == (500.0, 400.0, DimensionBasis.SUPPORT)
+    assert c.iiif_base is None and c.image_url.endswith("SYNTHETIC.jpg")
+    c.native_width_px, c.native_height_px = 2000, 2500
+    assert c.native_pixels_per_mm() == pytest.approx(5.0) and c.exclusion_reason() is None
+
+
+def test_met_prefix_and_rights_are_respected():
+    from artist_hand.ingestion import met
+
+    copy = met.parse_object(_met(prefix="Copy after"), "syn", ACCEPTED, "2026-01-01")
+    assert copy.artist_as_catalogued == "Copy after Synthetic Painter"
+    assert copy.attribution_status is AttributionStatus.COPY
+    closed = met.parse_object(_met(public=False), "syn", ACCEPTED, "2026-01-01")
+    assert closed.image_url is None and closed.exclusion_reason() == "no openly available image"
+    framed_only = met.parse_object(
+        _met(measurements=[{"elementName": "Framed", "elementMeasurements": {"Height": 9, "Width": 8}}]),
+        "syn", ACCEPTED, "2026-01-01")
+    assert framed_only.exclusion_reason() == "no documented dimensions"
+
+
+def test_scale_needed_depends_on_whether_the_source_can_resize():
+    entry = {"exclusion_reason": None, "native_pixels_per_mm": 5.0, "iiif_base": "https://x"}
+    assert "below the 6.0" in pilot._reason(entry, 6.0, 4.0)
+    assert pilot._reason({**entry, "iiif_base": None}, 6.0, 4.0) is None
+    assert "below the 4.0" in pilot._reason(
+        {**entry, "iiif_base": None, "native_pixels_per_mm": 3.9}, 6.0, 4.0)
+    assert pilot.derivative_url({"iiif_base": None, "image_url": "https://d/x.jpg"}, 6.0) == "https://d/x.jpg"
+    assert pilot.derivative_url({"iiif_base": "https://i/a", "width_mm": 100.0}, 6.0) == "https://i/a/full/600,/0/default.jpg"
+
+
+def test_pilot_v2_keeps_every_v1_painting_unchanged_and_adds_a_third_institution():
+    def load(version):
+        path = REPO_ROOT / "datasets" / version / "manifest.json"
+        return DatasetManifest.model_validate(json.loads(path.read_text(encoding="utf-8")))
+
+    v1, v2 = load("pilot-v1"), load("pilot-v2")
+    new = {r.artwork_id: r for r in v2.records}
+    for record in v1.records:
+        assert new[record.artwork_id] == record
+    registry = ChallengeRegistry.from_json(CHALLENGE_FILE)
+    usable = select_records(v2, Purpose.TRAINING, registry)
+    assert len({r.institution for r in usable}) == 3
+    assert not any("vermeer" in r.artist_as_catalogued.lower() for r in v2.records)
+    for record in usable:
+        assert record.image_pixels_per_mm(record.images[0]) >= 4.0

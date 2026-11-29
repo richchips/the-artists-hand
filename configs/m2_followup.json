@@ -1,0 +1,14 @@
+{
+  "experiment": "m2-cross-museum-followup",
+  "decision_record": "docs/decisions/0004-third-institution-and-cross-museum-plan.md",
+  "min_paintings_per_class": 5,
+  "outer_folds": 5,
+  "inner_folds": 4,
+  "c_grid": [0.01, 0.1, 1.0, 10.0],
+  "primary_seed": 0,
+  "repeat_seeds": [1, 2, 3, 4],
+  "bootstrap_resamples": 2000,
+  "bootstrap_seed": 0,
+  "permutations": 200,
+  "permutation_seed": 0
+}
