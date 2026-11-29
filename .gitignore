@@ -221,3 +221,25 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- The Artist's Hand ---
+# Artwork imagery, caches and derived data stay out of Git (see DATA_POLICY.md)
+/data/
+/cache/
+/uploads/
+/outputs/
+*.parquet
+*.npy
+*.npz
+*.h5
+*.pt
+*.tif
+*.tiff
+*.jp2
+# Experiment run outputs; commit configs and reports deliberately
+/experiments/**/runs/
+# Web
+node_modules/
+apps/web/dist/
+.vercel/
+.DS_Store
