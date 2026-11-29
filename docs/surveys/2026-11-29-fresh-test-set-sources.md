@@ -45,3 +45,17 @@ Harvard Art Museums and Europeana need an API key. Finna (Finnish museums) refus
 2. Write a decision record that freezes the harmonised pipeline, the model trained on all of pilot-v2, the single analysis and what counts as a pass, **before** any fresh image is fetched.
 3. Build the fresh corpus (SMK, Getty, Chicago, Cleveland) and run the test once.
 4. In parallel, contact the Mauritshuis and the Bavarian State Painting Collections.
+
+## Update, same day: what the adapters found
+After this survey the sources were checked properly, still without fetching any painting image.
+
+| Museum | Outcome |
+| --- | --- |
+| Statens Museum for Kunst | Adapter written. 47 candidates; **12 eligible**. Lost: 19 to qualified or joint attributions, 7 because the image does not match the documented size (probably framed or detail photographs), 7 because the open image is too small, 2 for a missing image or missing dimensions. |
+| Cleveland Museum of Art | Adapter written. **4 eligible**, using the full-size files. |
+| J. Paul Getty Museum | Not reachable. Object records can be read by identifier, but finding them needs the SPARQL endpoint, which returned "authorization token is wrong or missing". The public object pages do not expose the identifier. Needs a token from the Getty, or a list of identifiers. |
+| Art Institute of Chicago | Metadata reachable; the image server answered with a browser challenge page. Not pursued, since getting past it would mean defeating bot protection. |
+
+Total eligible now: **16 paintings from two museums**, against the roughly 35 to 40 estimated above. Decision 0006 sets the minimum for the one-off test at 40 from three museums, so the test is not run.
+
+What would close the gap: Getty access (up to 13), Chicago images by another route (5), and above all the Mauritshuis or Munich holdings.

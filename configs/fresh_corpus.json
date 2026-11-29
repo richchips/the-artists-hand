@@ -1,0 +1,247 @@
+{
+  "dataset_version": "fresh-v1",
+  "description": "Fresh test corpus: paintings by the reference artists from institutions not used in any earlier analysis. Contains no works by, attributed to or associated with Vermeer.",
+  "forbidden_substrings": [
+    "Vermeer"
+  ],
+  "working_scale": {
+    "candidates_px_per_mm": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "server_oversampling": 1.5,
+    "minimum_retained_fraction": 0.9,
+    "fixed_px_per_mm": 4
+  },
+  "artists": {
+    "de-hooch": {
+      "name": "Pieter de Hooch",
+      "smk": {
+        "search": [
+          "Hooch"
+        ],
+        "match": [
+          "Hooch, Pieter de"
+        ],
+        "accepted": [
+          "Hooch, Pieter de"
+        ]
+      },
+      "cleveland": {
+        "search": [
+          "Pieter de Hooch"
+        ],
+        "match": [
+          "Hooch"
+        ],
+        "accepted": [
+          "Pieter de Hooch"
+        ]
+      }
+    },
+    "ter-borch": {
+      "name": "Gerard ter Borch",
+      "smk": {
+        "search": [
+          "Borch"
+        ],
+        "match": [
+          "Borch, Gerard ter"
+        ],
+        "accepted": [
+          "Borch, Gerard ter"
+        ]
+      },
+      "cleveland": {
+        "search": [
+          "Gerard ter Borch"
+        ],
+        "match": [
+          "Borch"
+        ],
+        "accepted": [
+          "Gerard ter Borch"
+        ]
+      }
+    },
+    "metsu": {
+      "name": "Gabriel Metsu",
+      "smk": {
+        "search": [
+          "Metsu"
+        ],
+        "match": [
+          "Metsu, Gabriël"
+        ],
+        "accepted": [
+          "Metsu, Gabriël"
+        ]
+      },
+      "cleveland": {
+        "search": [
+          "Gabriel Metsu"
+        ],
+        "match": [
+          "Metsu"
+        ],
+        "accepted": [
+          "Gabriel Metsu"
+        ]
+      }
+    },
+    "maes": {
+      "name": "Nicolaes Maes",
+      "smk": {
+        "search": [
+          "Maes"
+        ],
+        "match": [
+          "Maes, Nicolaes"
+        ],
+        "accepted": [
+          "Maes, Nicolaes"
+        ]
+      },
+      "cleveland": {
+        "search": [
+          "Nicolaes Maes"
+        ],
+        "match": [
+          "Maes"
+        ],
+        "accepted": [
+          "Nicolaes Maes"
+        ]
+      }
+    },
+    "steen": {
+      "name": "Jan Steen",
+      "smk": {
+        "search": [
+          "Steen"
+        ],
+        "match": [
+          "Steen, Jan"
+        ],
+        "accepted": [
+          "Steen, Jan"
+        ]
+      },
+      "cleveland": {
+        "search": [
+          "Jan Steen"
+        ],
+        "match": [
+          "Steen"
+        ],
+        "accepted": [
+          "Jan Steen"
+        ]
+      }
+    },
+    "dou": {
+      "name": "Gerrit Dou",
+      "smk": {
+        "search": [
+          "Dou"
+        ],
+        "match": [
+          "Dou, Gerard"
+        ],
+        "accepted": [
+          "Dou, Gerard"
+        ]
+      },
+      "cleveland": {
+        "search": [
+          "Gerrit Dou"
+        ],
+        "match": [
+          "Dou"
+        ],
+        "accepted": [
+          "Gerrit Dou"
+        ]
+      }
+    },
+    "van-mieris": {
+      "name": "Frans van Mieris",
+      "smk": {
+        "search": [
+          "Mieris"
+        ],
+        "match": [
+          "Mieris (I), Frans van"
+        ],
+        "accepted": [
+          "Mieris (I), Frans van"
+        ]
+      },
+      "cleveland": {
+        "search": [
+          "Frans van Mieris"
+        ],
+        "match": [
+          "Mieris"
+        ],
+        "accepted": [
+          "Frans van Mieris"
+        ]
+      }
+    },
+    "netscher": {
+      "name": "Caspar Netscher",
+      "smk": {
+        "search": [
+          "Netscher"
+        ],
+        "match": [
+          "Netscher, Caspar"
+        ],
+        "accepted": [
+          "Netscher, Caspar"
+        ]
+      },
+      "cleveland": {
+        "search": [
+          "Caspar Netscher"
+        ],
+        "match": [
+          "Netscher"
+        ],
+        "accepted": [
+          "Caspar Netscher"
+        ]
+      }
+    },
+    "fabritius": {
+      "name": "Carel Fabritius",
+      "smk": {
+        "search": [
+          "Fabritius"
+        ],
+        "match": [
+          "Fabritius, Carel"
+        ],
+        "accepted": [
+          "Fabritius, Carel"
+        ]
+      },
+      "cleveland": {
+        "search": [
+          "Carel Fabritius"
+        ],
+        "match": [
+          "Fabritius"
+        ],
+        "accepted": [
+          "Carel Fabritius"
+        ]
+      }
+    }
+  }
+}

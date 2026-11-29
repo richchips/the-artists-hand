@@ -28,7 +28,7 @@ from artist_hand.datasets.manifest import (
     ImageRecord,
     StudyRole,
 )
-from artist_hand.ingestion import met, nga, rijksmuseum
+from artist_hand.ingestion import cleveland, met, nga, rijksmuseum, smk
 from artist_hand.ingestion.http import Fetcher
 from artist_hand.preprocessing.scale import pixels_per_mm
 
@@ -78,30 +78,42 @@ def check_forbidden(entries: list[dict], config: dict, registry: ChallengeRegist
 def survey(config: dict, nga_tables: Path, nga_revision: str, out: Path) -> dict:
     today = date.today().isoformat()
     artists = config["artists"]
-    nga_fetcher = Fetcher(nga.HOSTS)
-    nga.download_tables(nga_tables, nga_fetcher)
-    found = nga.candidates(
-        nga_tables,
-        {key: spec["nga"] for key, spec in artists.items()},
-        retrieved_on=today,
-        source_record=f"NationalGalleryOfArt/opendata@{nga_revision}",
-    )
-    found += rijksmuseum.candidates(
-        Fetcher(rijksmuseum.HOSTS, min_interval_s=0.1),
-        {key: spec["rijksmuseum"] for key, spec in artists.items()},
-        retrieved_on=today,
-    )
-    met_artists = {key: spec["met"] for key, spec in artists.items() if "met" in spec}
-    if met_artists:
-        found += met.candidates(
-            Fetcher(met.HOSTS, min_interval_s=0.5), met_artists, retrieved_on=today
+
+    def specs(source: str) -> dict[str, dict]:
+        return {key: spec[source] for key, spec in artists.items() if source in spec}
+
+    found = []
+    if specs("nga"):
+        nga.download_tables(nga_tables, Fetcher(nga.HOSTS))
+        found += nga.candidates(
+            nga_tables,
+            specs("nga"),
+            retrieved_on=today,
+            source_record=f"NationalGalleryOfArt/opendata@{nga_revision}",
         )
+    # Paced adapters: (module, seconds between requests).
+    for name, module, interval in (
+        ("rijksmuseum", rijksmuseum, 0.1),
+        ("met", met, 0.5),
+        ("smk", smk, 0.5),
+        ("cleveland", cleveland, 0.5),
+    ):
+        if specs(name):
+            fetcher = Fetcher(module.HOSTS, min_interval_s=interval)
+            found += module.candidates(fetcher, specs(name), retrieved_on=today)
     entries = [candidate.to_json() for candidate in found]
     check_forbidden(entries, config, ChallengeRegistry.from_json(CHALLENGE_FILE))
     eligible = [e["native_pixels_per_mm"] for e in entries if e["exclusion_reason"] is None]
-    by_rule = choose_working_scale(eligible, config["working_scale"])
-    # Later corpus versions keep the scale fixed by decision 0002 so that features stay comparable.
-    working = float(config["working_scale"].get("fixed_px_per_mm", by_rule))
+    # Later corpus versions keep the scale fixed by decision 0002 so that features stay
+    # comparable; the metadata rule is then recorded for information only and may not apply.
+    fixed = config["working_scale"].get("fixed_px_per_mm")
+    try:
+        by_rule = choose_working_scale(eligible, config["working_scale"])
+    except ValueError:
+        if fixed is None:
+            raise
+        by_rule = None
+    working = float(fixed if fixed is not None else by_rule)
     result = {
         "dataset_version": config["dataset_version"],
         "surveyed_on": today,
@@ -146,7 +158,8 @@ def build(config: dict, survey_path: Path, images: Path, out: Path, max_seconds:
     registry = ChallengeRegistry.from_json(CHALLENGE_FILE)
     check_forbidden(data["candidates"], config, registry)
     target = data["working_scale_px_per_mm"] * data["working_scale_rule"]["server_oversampling"]
-    fetcher = Fetcher(nga.HOSTS | rijksmuseum.HOSTS | met.HOSTS, timeout_s=120)
+    hosts = nga.HOSTS | rijksmuseum.HOSTS | met.HOSTS | smk.HOSTS | cleveland.HOSTS
+    fetcher = Fetcher(hosts, timeout_s=300)
     images.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     missing = 0
