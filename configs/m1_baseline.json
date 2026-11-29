@@ -1,0 +1,16 @@
+{
+  "experiment": "m1-baseline",
+  "decision_record": "docs/decisions/0003-prespecified-features-and-evaluation.md",
+  "min_paintings_per_class": 5,
+  "outer_folds": 5,
+  "inner_folds": 4,
+  "c_grid": [0.01, 0.1, 1.0, 10.0],
+  "primary_seed": 0,
+  "repeat_seeds": [1, 2, 3, 4],
+  "bootstrap_resamples": 2000,
+  "bootstrap_seed": 0,
+  "permutations": 200,
+  "permutation_seed": 0,
+  "train_institution": "Rijksmuseum, Amsterdam",
+  "test_institution": "National Gallery of Art, Washington"
+}

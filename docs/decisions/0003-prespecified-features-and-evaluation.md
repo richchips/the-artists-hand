@@ -50,3 +50,10 @@ The artist result is interpretable only to the extent that it exceeds the global
 
 ## Limits
 The classes are small (5 to 18 paintings), so intervals will be wide. At 4 px/mm the features describe texture at 1 to 4 mm, not individual brush marks. Lanczos resampling and JPEG compression both shape fine texture and differ by source.
+
+## Amendment 1 (2026-11-29): exact stratification
+The first run of the evaluation reported `insufficient_data` for every artist analysis. The cause was the fold splitter, not the plan: scikit-learn's `StratifiedGroupKFold` stratifies only approximately and left some training folds with three paintings of a five-painting class, too few for the four inner folds. With exact stratification a class of five always has four paintings in training, which is what the plan assumed.
+
+Change: folds are now built by `stratified_group_folds`, which deals each class's paintings round-robin across folds. Nothing else in this record changed: classes, features, model, metrics, seeds and comparisons are as written above.
+
+What had been seen when this change was made: no artist cross-validation result of any kind (none had been computed). The two analyses that do not use outer folds over artists had run: the institution baseline, and the cross-institution test. The institution baseline also uses the splitter, so its figure in the final report may differ slightly from that first run.
