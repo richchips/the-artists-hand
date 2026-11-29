@@ -1,0 +1,136 @@
+"""Nested, grouped, stratified cross-validation with painting-level statistics."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+from joblib import Parallel, delayed
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import balanced_accuracy_score, f1_score
+from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+
+class InsufficientDataError(ValueError):
+    """The data cannot support the requested validation. Report it; do not work around it."""
+
+
+def make_model(c: float):
+    """Scaler and classifier in one pipeline, so both are fitted on training folds only."""
+    return make_pipeline(
+        StandardScaler(),
+        LogisticRegression(C=c, class_weight="balanced", max_iter=5000),
+    )
+
+
+def filter_classes(labels: np.ndarray, minimum: int) -> tuple[np.ndarray, dict[str, int]]:
+    """Boolean mask of rows whose class has at least ``minimum`` members, and what was dropped."""
+    names, counts = np.unique(labels, return_counts=True)
+    keep = {str(n) for n, c in zip(names, counts, strict=True) if c >= minimum}
+    dropped = {str(n): int(c) for n, c in zip(names, counts, strict=True) if c < minimum}
+    return np.isin(labels, sorted(keep)), dropped
+
+
+def check_sufficient(labels: np.ndarray, groups: np.ndarray, folds: int) -> None:
+    names = np.unique(labels)
+    if len(names) < 2:
+        raise InsufficientDataError("fewer than two classes have enough paintings")
+    for name in names:
+        independent = len(np.unique(groups[labels == name]))
+        if independent < folds:
+            raise InsufficientDataError(
+                f"class {name!r} has {independent} independent paintings, fewer than {folds} folds"
+            )
+
+
+def _assert_disjoint(groups: np.ndarray, train: np.ndarray, test: np.ndarray) -> None:
+    shared = set(groups[train]) & set(groups[test])
+    if shared:
+        raise AssertionError(f"group leakage across folds: {sorted(shared)[:3]}")
+
+
+def choose_c(x, y, groups, grid, folds: int, seed: int) -> float:
+    """Pick C by inner grouped CV on balanced accuracy; ties go to the stronger penalty."""
+    check_sufficient(y, groups, folds)
+    splitter = StratifiedGroupKFold(n_splits=folds, shuffle=True, random_state=seed)
+    splits = list(splitter.split(x, y, groups))
+    best_c, best_score = None, -np.inf
+    for c in sorted(grid):
+        predicted = np.empty(len(y), dtype=y.dtype)
+        for train, test in splits:
+            _assert_disjoint(groups, train, test)
+            predicted[test] = make_model(c).fit(x[train], y[train]).predict(x[test])
+        score = balanced_accuracy_score(y, predicted)
+        if score > best_score + 1e-12:
+            best_c, best_score = c, score
+    return float(best_c)
+
+
+@dataclass
+class NestedResult:
+    predictions: np.ndarray
+    fold: np.ndarray
+    chosen_c: list[float]
+
+
+def nested_predict(x, y, groups, *, grid, outer: int, inner: int, seed: int) -> NestedResult:
+    """Out-of-fold predictions. Every fitted quantity comes from training paintings only."""
+    check_sufficient(y, groups, outer)
+    splitter = StratifiedGroupKFold(n_splits=outer, shuffle=True, random_state=seed)
+    predictions = np.empty(len(y), dtype=y.dtype)
+    fold = np.full(len(y), -1)
+    chosen = []
+    for index, (train, test) in enumerate(splitter.split(x, y, groups)):
+        _assert_disjoint(groups, train, test)
+        c = choose_c(x[train], y[train], groups[train], grid, inner, seed * 1000 + index)
+        predictions[test] = make_model(c).fit(x[train], y[train]).predict(x[test])
+        fold[test] = index
+        chosen.append(c)
+    return NestedResult(predictions, fold, chosen)
+
+
+def scores(y: np.ndarray, predicted: np.ndarray) -> dict[str, float]:
+    return {
+        "balanced_accuracy": float(balanced_accuracy_score(y, predicted)),
+        "macro_f1": float(f1_score(y, predicted, average="macro", zero_division=0)),
+    }
+
+
+def bootstrap_intervals(y, predicted, *, resamples: int, seed: int) -> dict[str, list[float]]:
+    """95% percentile intervals, resampling paintings with replacement within each class."""
+    rng = np.random.default_rng(seed)
+    by_class = [np.flatnonzero(y == name) for name in np.unique(y)]
+    draws = {"balanced_accuracy": [], "macro_f1": []}
+    for _ in range(resamples):
+        index = np.concatenate([rng.choice(rows, size=len(rows)) for rows in by_class])
+        for key, value in scores(y[index], predicted[index]).items():
+            draws[key].append(value)
+    return {key: np.percentile(values, [2.5, 97.5]).tolist() for key, values in draws.items()}
+
+
+def _permuted_run(x, shuffled, groups, grid, outer, inner, seed) -> float:
+    run = nested_predict(x, shuffled, groups, grid=grid, outer=outer, inner=inner, seed=seed)
+    return float(balanced_accuracy_score(shuffled, run.predictions))
+
+
+def permutation_scores(
+    x, y, groups, *, grid, outer, inner, seed, permutations, rng_seed, n_jobs=1
+) -> list[float]:
+    """Balanced accuracy of the full nested procedure under permuted labels.
+
+    Labels are permuted between groups, so a group's paintings keep a common
+    label. All permutations are drawn first from one generator, so the result
+    does not depend on ``n_jobs``.
+    """
+    rng = np.random.default_rng(rng_seed)
+    unique_groups, first = np.unique(groups, return_index=True)
+    group_label = y[first]
+    position = {g: i for i, g in enumerate(unique_groups)}
+    rows = np.array([position[g] for g in groups])
+    shuffles = [rng.permutation(group_label)[rows] for _ in range(permutations)]
+    return Parallel(n_jobs=n_jobs)(
+        delayed(_permuted_run)(x, shuffled, groups, grid, outer, inner, seed)
+        for shuffled in shuffles
+    )
