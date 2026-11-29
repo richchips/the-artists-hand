@@ -14,6 +14,13 @@
           "title": "Artist As Catalogued",
           "type": "string"
         },
+        "artist_key": {
+          "description": "Project label for the artist the record was collected under.",
+          "minLength": 1,
+          "pattern": "^[a-z0-9-]+$",
+          "title": "Artist Key",
+          "type": "string"
+        },
         "artwork_id": {
           "description": "Stable project ID; never reused.",
           "minLength": 1,
@@ -158,6 +165,7 @@
       },
       "required": [
         "artwork_id",
+        "artist_key",
         "artist_as_catalogued",
         "attribution_status",
         "role",
@@ -257,6 +265,33 @@
         "modality": {
           "$ref": "#/$defs/Modality",
           "default": "visible_rgb"
+        },
+        "native_height_px": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Native Height Px"
+        },
+        "native_width_px": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Full size offered by the source, if larger than retrieved.",
+          "title": "Native Width Px"
         },
         "photograph_date": {
           "anyOf": [

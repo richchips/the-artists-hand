@@ -33,8 +33,9 @@ def test_rights_statement_is_mandatory():
         ImageRecord(**fields)
 
 
-def test_scale_is_derived_when_trustworthy():
-    record = make_record("x")
+@pytest.mark.parametrize("basis", [DimensionBasis.PAINTED_SURFACE, DimensionBasis.SUPPORT])
+def test_scale_is_derived_when_trustworthy(basis):
+    record = make_record("x", dimension_basis=basis)
     assert record.image_pixels_per_mm(record.images[0]) == pytest.approx(10.0)
 
 
