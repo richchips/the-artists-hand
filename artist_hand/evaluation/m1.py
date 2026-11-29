@@ -14,6 +14,7 @@ import hashlib
 import json
 import platform
 import subprocess
+import time
 from collections import Counter
 from importlib.metadata import version
 from pathlib import Path
@@ -23,6 +24,7 @@ from sklearn.metrics import confusion_matrix, recall_score
 
 from artist_hand.datasets.manifest import DatasetManifest
 from artist_hand.evaluation.nested import (
+    Incomplete,
     InsufficientDataError,
     bootstrap_intervals,
     choose_c,
@@ -51,7 +53,9 @@ def _columns(names: list[str], family: tuple[str, ...]) -> list[int]:
     return [i for i, name in enumerate(names) if name in wanted]
 
 
-def classification_task(x, labels, groups, ids, config, *, permute: bool, n_jobs: int) -> dict:
+def classification_task(
+    x, labels, groups, ids, config, *, permute: bool, n_jobs: int, cache=None, deadline=None
+) -> dict:
     """One prespecified analysis: class filter, nested CV, intervals, optional permutation."""
     mask, dropped = filter_classes(labels, config["min_paintings_per_class"])
     x, y, groups, ids = x[mask], labels[mask], groups[mask], ids[mask]
@@ -116,6 +120,8 @@ def classification_task(x, labels, groups, ids, config, *, permute: bool, n_jobs
             permutations=config["permutations"],
             rng_seed=config["permutation_seed"],
             n_jobs=n_jobs,
+            cache=cache,
+            deadline=deadline,
             **settings,
         )
         observed = result["primary"]["balanced_accuracy"]
@@ -172,7 +178,14 @@ def cross_institution(x, artists, institutions, groups, config) -> dict:
     return result
 
 
-def run(features_path: Path, manifest_path: Path, config: dict, n_jobs: int) -> dict:
+def run(
+    features_path: Path,
+    manifest_path: Path,
+    config: dict,
+    n_jobs: int,
+    cache_dir: Path | None = None,
+    deadline: float | None = None,
+) -> dict:
     manifest = DatasetManifest.model_validate(json.loads(manifest_path.read_text(encoding="utf-8")))
     data = np.load(features_path)
     if str(data["manifest_hash"]) != manifest.content_hash():
@@ -185,12 +198,29 @@ def run(features_path: Path, manifest_path: Path, config: dict, n_jobs: int) -> 
     texture, colour_columns = _columns(names, TEXTURE), _columns(names, COLOUR)
     rijks = institutions == config["train_institution"]
 
-    def task(x, labels, mask=None, permute=False):
+    def task(x, labels, mask=None, permute=None):
         if mask is None:
             mask = np.ones(len(labels), dtype=bool)
+        cache = cache_dir / f"{permute}.json" if permute and cache_dir else None
         return classification_task(
-            x[mask], labels[mask], groups[mask], ids[mask], config, permute=permute, n_jobs=n_jobs
+            x[mask],
+            labels[mask],
+            groups[mask],
+            ids[mask],
+            config,
+            permute=bool(permute),
+            n_jobs=n_jobs,
+            cache=cache,
+            deadline=deadline,
         )
+
+    # Resumable permutation tests run first, so a time limit stops before anything is reported.
+    permuted = {
+        "artist_all_features": task(pooled, artists, permute="artist_all_features"),
+        "artist_within_rijksmuseum": task(
+            pooled, artists, mask=rijks, permute="artist_within_rijksmuseum"
+        ),
+    }
 
     table: dict[str, dict[str, int]] = {}
     for artist, institution in zip(artists.tolist(), institutions.tolist(), strict=True):
@@ -223,12 +253,12 @@ def run(features_path: Path, manifest_path: Path, config: dict, n_jobs: int) -> 
             },
         },
         "analyses": {
-            "artist_all_features": task(pooled, artists, permute=True),
+            "artist_all_features": permuted["artist_all_features"],
             "artist_global_colour_baseline": task(colour, artists),
             "artist_texture_only": task(pooled[:, texture], artists),
             "artist_colour_only": task(pooled[:, colour_columns], artists),
             "institution_from_all_features": task(pooled, institutions),
-            "artist_within_rijksmuseum": task(pooled, artists, mask=rijks, permute=True),
+            "artist_within_rijksmuseum": permuted["artist_within_rijksmuseum"],
             "cross_institution": cross_institution(pooled, artists, institutions, groups, config),
         },
         "caveats": [
@@ -247,9 +277,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, default=REPO_ROOT / "configs" / "m1_baseline.json")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--cache", type=Path, help="directory for resumable permutation tests")
+    parser.add_argument("--max-seconds", type=float, help="stop cleanly and resume on rerun")
     args = parser.parse_args(argv)
     config = json.loads(args.config.read_text(encoding="utf-8"))
-    report = run(args.features, args.manifest, config, args.jobs)
+    deadline = time.monotonic() + args.max_seconds if args.max_seconds else None
+    try:
+        report = run(args.features, args.manifest, config, args.jobs, args.cache, deadline)
+    except Incomplete as progress:
+        print(f"not finished ({progress}); rerun to continue")
+        return 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     for name, analysis in report["analyses"].items():

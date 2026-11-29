@@ -127,3 +127,19 @@ def test_minimum_class_size_supports_the_prespecified_design():
 def test_a_group_with_two_labels_is_rejected():
     with pytest.raises(ValueError, match="single label"):
         n.stratified_group_folds(np.array(["a", "b"]), np.array(["p", "p"]), 2, 0)
+
+
+def test_permutation_test_resumes_from_cache_with_identical_result(tmp_path):
+    x, y, g = blobs(separation=1.0)
+    kwargs = dict(grid=GRID, outer=4, inner=3, seed=0, permutations=6, rng_seed=1)
+    whole = n.permutation_scores(x, y, g, **kwargs)
+    cache = tmp_path / "null.json"
+    with pytest.raises(n.Incomplete):
+        n.permutation_scores(x, y, g, cache=cache, deadline=0.0, **kwargs)
+    assert n.permutation_scores(x, y, g, cache=cache, **kwargs) == whole
+    # Complete cache: returned without computing, even with the deadline already passed.
+    assert n.permutation_scores(x, y, g, cache=cache, deadline=0.0, **kwargs) == whole
+    # A cache made from different inputs is ignored, so it is recomputed (and times out here).
+    other_x, _, _ = blobs(separation=1.0, seed=9)
+    with pytest.raises(n.Incomplete):
+        n.permutation_scores(other_x, y, g, cache=cache, deadline=0.0, **kwargs)

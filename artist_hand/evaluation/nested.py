@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+import time
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 from joblib import Parallel, delayed
@@ -142,14 +146,33 @@ def _permuted_run(x, shuffled, groups, grid, outer, inner, seed) -> float:
     return float(balanced_accuracy_score(shuffled, run.predictions))
 
 
+class Incomplete(RuntimeError):
+    """A resumable computation ran out of time. Rerun to continue from its cache."""
+
+
 def permutation_scores(
-    x, y, groups, *, grid, outer, inner, seed, permutations, rng_seed, n_jobs=1
+    x,
+    y,
+    groups,
+    *,
+    grid,
+    outer,
+    inner,
+    seed,
+    permutations,
+    rng_seed,
+    n_jobs=1,
+    cache: Path | None = None,
+    deadline: float | None = None,
 ) -> list[float]:
     """Balanced accuracy of the full nested procedure under permuted labels.
 
     Labels are permuted between groups, so a group's paintings keep a common
     label. All permutations are drawn first from one generator, so the result
-    does not depend on ``n_jobs``.
+    does not depend on ``n_jobs`` or on how many runs it took. With ``cache``,
+    finished permutations are stored and reused; the cache is tied to the exact
+    inputs by a fingerprint. Raises Incomplete when ``deadline`` (a
+    ``time.monotonic`` value) passes first.
     """
     rng = np.random.default_rng(rng_seed)
     unique_groups, first = np.unique(groups, return_index=True)
@@ -157,7 +180,30 @@ def permutation_scores(
     position = {g: i for i, g in enumerate(unique_groups)}
     rows = np.array([position[g] for g in groups])
     shuffles = [rng.permutation(group_label)[rows] for _ in range(permutations)]
-    return Parallel(n_jobs=n_jobs)(
-        delayed(_permuted_run)(x, shuffled, groups, grid, outer, inner, seed)
-        for shuffled in shuffles
-    )
+
+    digest = hashlib.sha256()
+    for part in (np.ascontiguousarray(x).tobytes(), "|".join(y), "|".join(groups)):
+        digest.update(part if isinstance(part, bytes) else part.encode("utf-8"))
+    digest.update(json.dumps([sorted(grid), outer, inner, seed, permutations, rng_seed]).encode())
+    fingerprint = digest.hexdigest()
+
+    done: list[float] = []
+    if cache is not None and cache.exists():
+        stored = json.loads(cache.read_text(encoding="utf-8"))
+        if stored.get("fingerprint") == fingerprint:
+            done = stored["scores"]
+    step = max(1, n_jobs) * 4
+    while len(done) < permutations:
+        if deadline is not None and time.monotonic() > deadline:
+            raise Incomplete(f"{len(done)} of {permutations} permutations done")
+        batch = shuffles[len(done) : len(done) + step]
+        done += Parallel(n_jobs=n_jobs)(
+            delayed(_permuted_run)(x, shuffled, groups, grid, outer, inner, seed)
+            for shuffled in batch
+        )
+        if cache is not None:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(
+                json.dumps({"fingerprint": fingerprint, "scores": done}), encoding="utf-8"
+            )
+    return done
