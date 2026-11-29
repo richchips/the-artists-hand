@@ -8,7 +8,7 @@ All milestones are planned, not completed, unless marked.
 - Rights census for every accepted Vermeer and challenge work.
 - Shortlist of master-versus-studio analogue groups, with references, for art-historical review.
 
-## M1: Real CPU vertical slice
+## M1: Real CPU vertical slice *(implemented; see experiments/m1-baseline)*
 - Museum ingestion and cache against the manifest schema, with rights validation.
 - Curated small pilot corpus of reference artists; no Vermeer works and no disputed images.
 - Resampling to a common physical scale; deterministic handcrafted feature extraction for one prespecified feature set.

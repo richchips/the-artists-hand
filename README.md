@@ -10,7 +10,7 @@ Explore whether artists leave statistically distinguishable patterns in their wo
 Our first planned case study is the disputed attribution of Vermeer's *The Glass of Wine* and *The Love Letter*. We will develop and validate methods independently before examining these works.
 
 ## Project status
-Foundational research specification plus the first supporting code: the dataset manifest record, a code-enforced lock on the challenge works and a physical-scale utility. No validated model, attribution findings or working application are claimed yet.
+Milestone M1 is implemented: two museum adapters, a pilot corpus of 86 paintings by the comparison painters (no Vermeer works), a prespecified handcrafted feature set and a painting-level evaluation. The first baseline result is in [experiments/m1-baseline](experiments/m1-baseline/README.md): weak signal above chance, not shown to exceed a colour baseline. No validated model, attribution findings or working application are claimed.
 
 The Vermeer case goes ahead only if a feasibility gate is passed (see the research protocol). If open data cannot support it, that will be reported as the result.
 
