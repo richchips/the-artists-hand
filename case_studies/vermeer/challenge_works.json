@@ -1,0 +1,20 @@
+{
+  "description": "Locked challenge works for Case 001. Matched on institution and accession ID by artist_hand.datasets.lock. Listing a work here asserts nothing about its attribution.",
+  "works": [
+    {
+      "title": "The Glass of Wine",
+      "institution": "Gemäldegalerie, Staatliche Museen zu Berlin",
+      "accession_id": "912C"
+    },
+    {
+      "title": "The Love Letter",
+      "institution": "Rijksmuseum, Amsterdam",
+      "accession_id": "SK-A-1595"
+    },
+    {
+      "title": "Girl with a Flute",
+      "institution": "National Gallery of Art, Washington",
+      "accession_id": "1942.9.98"
+    }
+  ]
+}

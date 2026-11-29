@@ -1,0 +1,382 @@
+{
+  "$defs": {
+    "ArtworkRecord": {
+      "additionalProperties": false,
+      "description": "One original painting and every digital image of it used by the project.",
+      "properties": {
+        "accession_id": {
+          "minLength": 1,
+          "title": "Accession Id",
+          "type": "string"
+        },
+        "artist_as_catalogued": {
+          "minLength": 1,
+          "title": "Artist As Catalogued",
+          "type": "string"
+        },
+        "artwork_id": {
+          "description": "Stable project ID; never reused.",
+          "minLength": 1,
+          "title": "Artwork Id",
+          "type": "string"
+        },
+        "attribution_status": {
+          "$ref": "#/$defs/AttributionStatus"
+        },
+        "corrections": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Corrections",
+          "type": "array"
+        },
+        "date_earliest": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date Earliest"
+        },
+        "date_latest": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date Latest"
+        },
+        "dimension_basis": {
+          "$ref": "#/$defs/DimensionBasis",
+          "default": "unknown"
+        },
+        "duplicate_group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Shared by pendants, replicas and copies that must stay in one partition.",
+          "title": "Duplicate Group"
+        },
+        "height_mm": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height Mm"
+        },
+        "images": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ImageRecord"
+          },
+          "title": "Images",
+          "type": "array"
+        },
+        "inclusion_reason": {
+          "minLength": 1,
+          "title": "Inclusion Reason",
+          "type": "string"
+        },
+        "institution": {
+          "minLength": 1,
+          "title": "Institution",
+          "type": "string"
+        },
+        "medium": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Medium"
+        },
+        "object_url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Object Url",
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/StudyRole"
+        },
+        "support": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Support"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "width_mm": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width Mm"
+        }
+      },
+      "required": [
+        "artwork_id",
+        "artist_as_catalogued",
+        "attribution_status",
+        "role",
+        "title",
+        "institution",
+        "accession_id",
+        "object_url",
+        "inclusion_reason"
+      ],
+      "title": "ArtworkRecord",
+      "type": "object"
+    },
+    "AttributionStatus": {
+      "description": "Attribution as stated by the holding institution, not a project judgement.",
+      "enum": [
+        "accepted",
+        "attributed",
+        "studio",
+        "circle",
+        "follower",
+        "copy",
+        "disputed",
+        "unknown"
+      ],
+      "title": "AttributionStatus",
+      "type": "string"
+    },
+    "DimensionBasis": {
+      "description": "What the documented dimensions measure.",
+      "enum": [
+        "painted_surface",
+        "support",
+        "framed",
+        "unknown"
+      ],
+      "title": "DimensionBasis",
+      "type": "string"
+    },
+    "ImageRecord": {
+      "additionalProperties": false,
+      "description": "One digital image of an artwork, as retrieved from one source.",
+      "properties": {
+        "credit_line": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Credit Line"
+        },
+        "height_px": {
+          "exclusiveMinimum": 0,
+          "title": "Height Px",
+          "type": "integer"
+        },
+        "iiif_info_url": {
+          "anyOf": [
+            {
+              "format": "uri",
+              "maxLength": 2083,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Iiif Info Url"
+        },
+        "image_url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Image Url",
+          "type": "string"
+        },
+        "licence_url": {
+          "anyOf": [
+            {
+              "format": "uri",
+              "maxLength": 2083,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Licence Url"
+        },
+        "modality": {
+          "$ref": "#/$defs/Modality",
+          "default": "visible_rgb"
+        },
+        "photograph_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "As stated by the source; free text such as '2021' or 'c. 1998'.",
+          "title": "Photograph Date"
+        },
+        "redistribution_permitted": {
+          "default": false,
+          "title": "Redistribution Permitted",
+          "type": "boolean"
+        },
+        "restoration_state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For example 'before 2021 treatment'. None if the source is silent.",
+          "title": "Restoration State"
+        },
+        "retrieved_on": {
+          "format": "date",
+          "title": "Retrieved On",
+          "type": "string"
+        },
+        "rights_statement": {
+          "minLength": 1,
+          "title": "Rights Statement",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "shows_whole_painted_surface": {
+          "description": "False for details, framed views or images with colour bars.",
+          "title": "Shows Whole Painted Surface",
+          "type": "boolean"
+        },
+        "width_px": {
+          "exclusiveMinimum": 0,
+          "title": "Width Px",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "image_url",
+        "rights_statement",
+        "retrieved_on",
+        "width_px",
+        "height_px",
+        "sha256",
+        "shows_whole_painted_surface"
+      ],
+      "title": "ImageRecord",
+      "type": "object"
+    },
+    "Modality": {
+      "enum": [
+        "visible_rgb",
+        "infrared_reflectography",
+        "xray",
+        "xrf",
+        "hyperspectral",
+        "microscopy",
+        "topography"
+      ],
+      "title": "Modality",
+      "type": "string"
+    },
+    "StudyRole": {
+      "description": "How the artwork may be used in this project.",
+      "enum": [
+        "reference",
+        "development",
+        "challenge",
+        "excluded"
+      ],
+      "title": "StudyRole",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "An immutable, versioned list of artwork records.",
+  "properties": {
+    "dataset_version": {
+      "minLength": 1,
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "records": {
+      "items": {
+        "$ref": "#/$defs/ArtworkRecord"
+      },
+      "title": "Records",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dataset_version",
+    "records"
+  ],
+  "title": "DatasetManifest",
+  "type": "object"
+}

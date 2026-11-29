@@ -10,7 +10,9 @@ Explore whether artists leave statistically distinguishable patterns in their wo
 Our first planned case study is the disputed attribution of Vermeer's *The Glass of Wine* and *The Love Letter*. We will develop and validate methods independently before examining these works.
 
 ## Project status
-Foundational research specification. No validated model, attribution findings or working application are claimed yet.
+Foundational research specification plus the first supporting code: the dataset manifest record, a code-enforced lock on the challenge works and a physical-scale utility. No validated model, attribution findings or working application are claimed yet.
+
+The Vermeer case goes ahead only if a feasibility gate is passed (see the research protocol). If open data cannot support it, that will be reported as the result.
 
 ## Documentation
 - [Build specification](BUILD_SPEC.md)
@@ -19,14 +21,23 @@ Foundational research specification. No validated model, attribution findings or
 - [Roadmap](ROADMAP.md)
 - [Coding agent instructions](AGENTS.md)
 - [Contributing](CONTRIBUTING.md)
+- [Decision records](docs/decisions/)
+- [Case 001: The Vermeer Question](case_studies/vermeer/README.md)
 
 ## Proposed application
-Gallery, Investigation Studio, synchronised deep-zoom Comparator, Fingerprint Atlas, Experiment Laboratory, Casebook and Research & Evidence pages. Python computational core and FastAPI backend; React/TypeScript web interface.
+First, a static research viewer: Gallery, synchronised deep-zoom Comparator, experiment reports and Research & Evidence pages, generated from real computed results. Later, once the method is validated: Investigation Studio, Fingerprint Atlas, Experiment Laboratory and Casebook on a FastAPI backend. Python computational core; React/TypeScript web interface. Analysing user-uploaded images is deliberately out of scope for now.
+
+## Development
+```
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
 
 ## Open science
 Publish dataset manifests, code, configurations, independent painting-level evaluation, limitations and negative results. We distinguish image similarity from evidence of authorship, and neither constitutes a certificate of authenticity.
 
-See [LICENSE](LICENSE) for software licensing. Artwork imagery has separate rights.
+Software is Apache-2.0 ([LICENSE](LICENSE)). Documentation, protocols, manifests and schemas are CC BY 4.0 ([LICENSE-DOCS.md](LICENSE-DOCS.md)). Artwork imagery has separate rights.
 
 ## Getting involved
 Art historians, conservators, statisticians, computer vision researchers and developers are welcome. Open an issue to discuss datasets, methodology or implementation.
