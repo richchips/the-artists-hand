@@ -1,0 +1,2417 @@
+{
+ "experiment": "m2-cross-museum-followup",
+ "provenance": {
+  "git_commit": "2df77cb445e12ded5cbe06c5eed6d128296cf1b3",
+  "git_worktree_clean": true,
+  "manifest_hash": "ddb7cecf9cebba303db6aefe79eda9c8b43e24da0f0644f6efb49cfc4247d4c7",
+  "dataset_version": "pilot-v2",
+  "features_sha256": "45c727ea3a7946b887c5dad96d85a43c665bff49c4f07c67ae920902916b9a29",
+  "python": "3.10.12",
+  "packages": {
+   "numpy": "2.2.6",
+   "scipy": "1.15.3",
+   "scikit-learn": "1.7.2",
+   "scikit-image": "0.25.2",
+   "pillow": "12.3.0"
+  }
+ },
+ "config": {
+  "experiment": "m2-cross-museum-followup",
+  "decision_record": "docs/decisions/0004-third-institution-and-cross-museum-plan.md",
+  "min_paintings_per_class": 5,
+  "outer_folds": 5,
+  "inner_folds": 4,
+  "c_grid": [
+   0.01,
+   0.1,
+   1.0,
+   10.0
+  ],
+  "primary_seed": 0,
+  "repeat_seeds": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "bootstrap_resamples": 2000,
+  "bootstrap_seed": 0,
+  "permutations": 200,
+  "permutation_seed": 0
+ },
+ "corpus": {
+  "paintings_with_features": 105,
+  "skipped_too_few_patches": [
+   "rijks-SK-A-4800"
+  ],
+  "paintings_by_artist_and_institution": {
+   "de-hooch": {
+    "National Gallery of Art, Washington": 4,
+    "Rijksmuseum, Amsterdam": 5,
+    "The Metropolitan Museum of Art, New York": 4
+   },
+   "dou": {
+    "National Gallery of Art, Washington": 2,
+    "Rijksmuseum, Amsterdam": 7,
+    "The Metropolitan Museum of Art, New York": 2
+   },
+   "fabritius": {
+    "Rijksmuseum, Amsterdam": 1
+   },
+   "maes": {
+    "National Gallery of Art, Washington": 1,
+    "Rijksmuseum, Amsterdam": 10,
+    "The Metropolitan Museum of Art, New York": 5
+   },
+   "metsu": {
+    "National Gallery of Art, Washington": 1,
+    "Rijksmuseum, Amsterdam": 4,
+    "The Metropolitan Museum of Art, New York": 3
+   },
+   "netscher": {
+    "National Gallery of Art, Washington": 1,
+    "Rijksmuseum, Amsterdam": 13,
+    "The Metropolitan Museum of Art, New York": 1
+   },
+   "steen": {
+    "National Gallery of Art, Washington": 1,
+    "Rijksmuseum, Amsterdam": 17
+   },
+   "ter-borch": {
+    "National Gallery of Art, Washington": 3,
+    "Rijksmuseum, Amsterdam": 10,
+    "The Metropolitan Museum of Art, New York": 5
+   },
+   "van-mieris": {
+    "National Gallery of Art, Washington": 2,
+    "Rijksmuseum, Amsterdam": 3
+   }
+  }
+ },
+ "analyses": {
+  "artist_all_features": {
+   "n_paintings": 104,
+   "n_independent_groups": 104,
+   "classes": {
+    "de-hooch": 13,
+    "dou": 11,
+    "maes": 16,
+    "metsu": 8,
+    "netscher": 15,
+    "steen": 18,
+    "ter-borch": 18,
+    "van-mieris": 5
+   },
+   "classes_dropped_too_few_paintings": {
+    "fabritius": 1
+   },
+   "status": "computed",
+   "chance_balanced_accuracy": 0.125,
+   "primary": {
+    "seed": 0,
+    "balanced_accuracy": 0.3221493783993784,
+    "macro_f1": 0.3077027995506256,
+    "interval_95": {
+     "balanced_accuracy": [
+      0.23671978195415694,
+      0.41133823208041953
+     ],
+     "macro_f1": [
+      0.2269518161880635,
+      0.38361588271870517
+     ]
+    },
+    "per_class_recall": {
+     "de-hooch": 0.46153846153846156,
+     "dou": 0.45454545454545453,
+     "maes": 0.25,
+     "metsu": 0.0,
+     "netscher": 0.06666666666666667,
+     "steen": 0.2777777777777778,
+     "ter-borch": 0.6666666666666666,
+     "van-mieris": 0.4
+    },
+    "confusion_matrix": {
+     "labels": [
+      "de-hooch",
+      "dou",
+      "maes",
+      "metsu",
+      "netscher",
+      "steen",
+      "ter-borch",
+      "van-mieris"
+     ],
+     "rows_true_columns_predicted": [
+      [
+       6,
+       0,
+       2,
+       1,
+       0,
+       1,
+       3,
+       0
+      ],
+      [
+       0,
+       5,
+       0,
+       1,
+       1,
+       2,
+       1,
+       1
+      ],
+      [
+       4,
+       0,
+       4,
+       1,
+       2,
+       1,
+       2,
+       2
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       2,
+       1,
+       2,
+       2
+      ],
+      [
+       0,
+       2,
+       2,
+       0,
+       1,
+       7,
+       2,
+       1
+      ],
+      [
+       2,
+       0,
+       2,
+       5,
+       1,
+       5,
+       2,
+       1
+      ],
+      [
+       0,
+       2,
+       2,
+       1,
+       0,
+       1,
+       12,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       1,
+       1,
+       1,
+       0,
+       2
+      ]
+     ]
+    },
+    "chosen_c_per_fold": [
+     1.0,
+     0.1,
+     0.01,
+     1.0,
+     0.1
+    ],
+    "fold_of_each_painting": {
+     "nga-1937.1.56": 0,
+     "nga-1937.1.57": 1,
+     "nga-1937.1.58": 2,
+     "nga-1937.1.63": 3,
+     "nga-1942.9.33": 2,
+     "nga-1942.9.34": 0,
+     "nga-1960.6.8": 2,
+     "nga-2014.136.32": 1,
+     "nga-2014.136.31": 2,
+     "nga-2016.118.1": 4,
+     "nga-2014.136.47": 1,
+     "nga-2014.136.45": 4,
+     "nga-2014.136.48": 0,
+     "nga-2016.22.6": 4,
+     "nga-2016.10.1": 0,
+     "rijks-SK-A-1259": 1,
+     "rijks-SK-A-1645": 0,
+     "rijks-SK-A-1646": 3,
+     "rijks-SK-A-1692": 3,
+     "rijks-SK-A-1693": 1,
+     "rijks-SK-A-1785": 0,
+     "rijks-SK-A-1786": 3,
+     "rijks-SK-A-182": 3,
+     "rijks-SK-A-2417": 0,
+     "rijks-SK-A-2418": 4,
+     "rijks-SK-A-246": 2,
+     "rijks-SK-A-250": 3,
+     "rijks-SK-A-2572": 1,
+     "rijks-SK-A-262": 3,
+     "rijks-SK-A-2627": 2,
+     "rijks-SK-A-2666": 1,
+     "rijks-SK-A-2668": 3,
+     "rijks-SK-A-292": 0,
+     "rijks-SK-A-3254": 0,
+     "rijks-SK-A-3331": 0,
+     "rijks-SK-A-3509": 4,
+     "rijks-SK-A-383": 0,
+     "rijks-SK-A-384": 1,
+     "rijks-SK-A-3842": 1,
+     "rijks-SK-A-385": 1,
+     "rijks-SK-A-386": 4,
+     "rijks-SK-A-387": 1,
+     "rijks-SK-A-388": 0,
+     "rijks-SK-A-389": 2,
+     "rijks-SK-A-390": 0,
+     "rijks-SK-A-3977": 4,
+     "rijks-SK-A-3978": 4,
+     "rijks-SK-A-402": 3,
+     "rijks-SK-A-403": 0,
+     "rijks-SK-A-4038": 2,
+     "rijks-SK-A-4039": 3,
+     "rijks-SK-A-404": 1,
+     "rijks-SK-A-4047": 4,
+     "rijks-SK-A-4052": 4,
+     "rijks-SK-A-4881": 4,
+     "rijks-SK-A-4888": 0,
+     "rijks-SK-A-4889": 1,
+     "rijks-SK-A-4981": 3,
+     "rijks-SK-A-672": 4,
+     "rijks-SK-A-686": 4,
+     "rijks-SK-A-707": 3,
+     "rijks-SK-A-718": 2,
+     "rijks-SK-A-729": 1,
+     "rijks-SK-A-86": 2,
+     "rijks-SK-A-87": 3,
+     "rijks-SK-A-88": 4,
+     "rijks-SK-C-1191": 2,
+     "rijks-SK-C-127": 3,
+     "rijks-SK-C-128": 0,
+     "rijks-SK-C-147": 1,
+     "rijks-SK-C-149": 1,
+     "rijks-SK-C-150": 1,
+     "rijks-SK-C-1611": 2,
+     "rijks-SK-C-176": 2,
+     "rijks-SK-C-177": 0,
+     "rijks-SK-C-182": 4,
+     "rijks-SK-C-184": 1,
+     "rijks-SK-C-194": 0,
+     "rijks-SK-C-195": 2,
+     "rijks-SK-C-230": 3,
+     "rijks-SK-C-231": 3,
+     "rijks-SK-C-232": 2,
+     "rijks-SK-C-233": 3,
+     "rijks-SK-C-560": 0,
+     "met-11.149.2": 2,
+     "met-11.149.3": 1,
+     "met-14.40.607": 1,
+     "met-14.40.612": 4,
+     "met-14.40.613": 3,
+     "met-14.40.617": 4,
+     "met-17.190.10": 2,
+     "met-17.190.20": 2,
+     "met-1971.73": 3,
+     "met-1976.100.25": 4,
+     "met-1982.60.30": 4,
+     "met-1982.60.32": 3,
+     "met-29.100.7": 3,
+     "met-32.100.15": 4,
+     "met-32.100.5": 0,
+     "met-40.64": 0,
+     "met-49.7.38": 2,
+     "met-89.15.15": 4,
+     "met-89.15.6": 2,
+     "met-91.26.11": 2
+    }
+   },
+   "repeats": [
+    {
+     "seed": 1,
+     "balanced_accuracy": 0.38124392968142967,
+     "macro_f1": 0.36287287903667215
+    },
+    {
+     "seed": 2,
+     "balanced_accuracy": 0.3678758741258741,
+     "macro_f1": 0.3337143928035982
+    },
+    {
+     "seed": 3,
+     "balanced_accuracy": 0.34289165695415696,
+     "macro_f1": 0.31632961945461946
+    },
+    {
+     "seed": 4,
+     "balanced_accuracy": 0.3366537975912976,
+     "macro_f1": 0.3343063452339013
+    }
+   ],
+   "balanced_accuracy_over_seeds": {
+    "mean": 0.3501629273504273,
+    "min": 0.3221493783993784,
+    "max": 0.38124392968142967
+   },
+   "permutation_test": {
+    "permutations": 200,
+    "null_mean": 0.13200299873737373,
+    "null_95th_percentile": 0.20915495095182585,
+    "p_value": 0.004975124378109453,
+    "smallest_attainable_p": 0.004975124378109453
+   }
+  },
+  "artist_global_colour_baseline": {
+   "n_paintings": 104,
+   "n_independent_groups": 104,
+   "classes": {
+    "de-hooch": 13,
+    "dou": 11,
+    "maes": 16,
+    "metsu": 8,
+    "netscher": 15,
+    "steen": 18,
+    "ter-borch": 18,
+    "van-mieris": 5
+   },
+   "classes_dropped_too_few_paintings": {
+    "fabritius": 1
+   },
+   "status": "computed",
+   "chance_balanced_accuracy": 0.125,
+   "primary": {
+    "seed": 0,
+    "balanced_accuracy": 0.20879831973581972,
+    "macro_f1": 0.22022680260666533,
+    "interval_95": {
+     "balanced_accuracy": [
+      0.144760101010101,
+      0.2756117667055167
+     ],
+     "macro_f1": [
+      0.15148481045723025,
+      0.2855085183862815
+     ]
+    },
+    "per_class_recall": {
+     "de-hooch": 0.15384615384615385,
+     "dou": 0.18181818181818182,
+     "maes": 0.3125,
+     "metsu": 0.0,
+     "netscher": 0.13333333333333333,
+     "steen": 0.2777777777777778,
+     "ter-borch": 0.6111111111111112,
+     "van-mieris": 0.0
+    },
+    "confusion_matrix": {
+     "labels": [
+      "de-hooch",
+      "dou",
+      "maes",
+      "metsu",
+      "netscher",
+      "steen",
+      "ter-borch",
+      "van-mieris"
+     ],
+     "rows_true_columns_predicted": [
+      [
+       2,
+       1,
+       0,
+       2,
+       3,
+       3,
+       0,
+       2
+      ],
+      [
+       2,
+       2,
+       0,
+       2,
+       2,
+       1,
+       0,
+       2
+      ],
+      [
+       3,
+       0,
+       5,
+       2,
+       0,
+       3,
+       2,
+       1
+      ],
+      [
+       0,
+       0,
+       2,
+       0,
+       1,
+       2,
+       3,
+       0
+      ],
+      [
+       0,
+       4,
+       2,
+       2,
+       2,
+       0,
+       3,
+       2
+      ],
+      [
+       2,
+       2,
+       0,
+       2,
+       2,
+       5,
+       1,
+       4
+      ],
+      [
+       0,
+       1,
+       0,
+       3,
+       0,
+       2,
+       11,
+       1
+      ],
+      [
+       1,
+       0,
+       1,
+       0,
+       2,
+       1,
+       0,
+       0
+      ]
+     ]
+    },
+    "chosen_c_per_fold": [
+     10.0,
+     0.1,
+     0.01,
+     10.0,
+     0.01
+    ],
+    "fold_of_each_painting": {
+     "nga-1937.1.56": 0,
+     "nga-1937.1.57": 1,
+     "nga-1937.1.58": 2,
+     "nga-1937.1.63": 3,
+     "nga-1942.9.33": 2,
+     "nga-1942.9.34": 0,
+     "nga-1960.6.8": 2,
+     "nga-2014.136.32": 1,
+     "nga-2014.136.31": 2,
+     "nga-2016.118.1": 4,
+     "nga-2014.136.47": 1,
+     "nga-2014.136.45": 4,
+     "nga-2014.136.48": 0,
+     "nga-2016.22.6": 4,
+     "nga-2016.10.1": 0,
+     "rijks-SK-A-1259": 1,
+     "rijks-SK-A-1645": 0,
+     "rijks-SK-A-1646": 3,
+     "rijks-SK-A-1692": 3,
+     "rijks-SK-A-1693": 1,
+     "rijks-SK-A-1785": 0,
+     "rijks-SK-A-1786": 3,
+     "rijks-SK-A-182": 3,
+     "rijks-SK-A-2417": 0,
+     "rijks-SK-A-2418": 4,
+     "rijks-SK-A-246": 2,
+     "rijks-SK-A-250": 3,
+     "rijks-SK-A-2572": 1,
+     "rijks-SK-A-262": 3,
+     "rijks-SK-A-2627": 2,
+     "rijks-SK-A-2666": 1,
+     "rijks-SK-A-2668": 3,
+     "rijks-SK-A-292": 0,
+     "rijks-SK-A-3254": 0,
+     "rijks-SK-A-3331": 0,
+     "rijks-SK-A-3509": 4,
+     "rijks-SK-A-383": 0,
+     "rijks-SK-A-384": 1,
+     "rijks-SK-A-3842": 1,
+     "rijks-SK-A-385": 1,
+     "rijks-SK-A-386": 4,
+     "rijks-SK-A-387": 1,
+     "rijks-SK-A-388": 0,
+     "rijks-SK-A-389": 2,
+     "rijks-SK-A-390": 0,
+     "rijks-SK-A-3977": 4,
+     "rijks-SK-A-3978": 4,
+     "rijks-SK-A-402": 3,
+     "rijks-SK-A-403": 0,
+     "rijks-SK-A-4038": 2,
+     "rijks-SK-A-4039": 3,
+     "rijks-SK-A-404": 1,
+     "rijks-SK-A-4047": 4,
+     "rijks-SK-A-4052": 4,
+     "rijks-SK-A-4881": 4,
+     "rijks-SK-A-4888": 0,
+     "rijks-SK-A-4889": 1,
+     "rijks-SK-A-4981": 3,
+     "rijks-SK-A-672": 4,
+     "rijks-SK-A-686": 4,
+     "rijks-SK-A-707": 3,
+     "rijks-SK-A-718": 2,
+     "rijks-SK-A-729": 1,
+     "rijks-SK-A-86": 2,
+     "rijks-SK-A-87": 3,
+     "rijks-SK-A-88": 4,
+     "rijks-SK-C-1191": 2,
+     "rijks-SK-C-127": 3,
+     "rijks-SK-C-128": 0,
+     "rijks-SK-C-147": 1,
+     "rijks-SK-C-149": 1,
+     "rijks-SK-C-150": 1,
+     "rijks-SK-C-1611": 2,
+     "rijks-SK-C-176": 2,
+     "rijks-SK-C-177": 0,
+     "rijks-SK-C-182": 4,
+     "rijks-SK-C-184": 1,
+     "rijks-SK-C-194": 0,
+     "rijks-SK-C-195": 2,
+     "rijks-SK-C-230": 3,
+     "rijks-SK-C-231": 3,
+     "rijks-SK-C-232": 2,
+     "rijks-SK-C-233": 3,
+     "rijks-SK-C-560": 0,
+     "met-11.149.2": 2,
+     "met-11.149.3": 1,
+     "met-14.40.607": 1,
+     "met-14.40.612": 4,
+     "met-14.40.613": 3,
+     "met-14.40.617": 4,
+     "met-17.190.10": 2,
+     "met-17.190.20": 2,
+     "met-1971.73": 3,
+     "met-1976.100.25": 4,
+     "met-1982.60.30": 4,
+     "met-1982.60.32": 3,
+     "met-29.100.7": 3,
+     "met-32.100.15": 4,
+     "met-32.100.5": 0,
+     "met-40.64": 0,
+     "met-49.7.38": 2,
+     "met-89.15.15": 4,
+     "met-89.15.6": 2,
+     "met-91.26.11": 2
+    }
+   },
+   "repeats": [
+    {
+     "seed": 1,
+     "balanced_accuracy": 0.2587703962703963,
+     "macro_f1": 0.27780708874458876
+    },
+    {
+     "seed": 2,
+     "balanced_accuracy": 0.21761363636363637,
+     "macro_f1": 0.20331503266285875
+    },
+    {
+     "seed": 3,
+     "balanced_accuracy": 0.25594162781662777,
+     "macro_f1": 0.24871924939785744
+    },
+    {
+     "seed": 4,
+     "balanced_accuracy": 0.20344429875679876,
+     "macro_f1": 0.20958792643575253
+    }
+   ],
+   "balanced_accuracy_over_seeds": {
+    "mean": 0.2289136557886558,
+    "min": 0.20344429875679876,
+    "max": 0.2587703962703963
+   }
+  },
+  "artist_texture_only": {
+   "n_paintings": 104,
+   "n_independent_groups": 104,
+   "classes": {
+    "de-hooch": 13,
+    "dou": 11,
+    "maes": 16,
+    "metsu": 8,
+    "netscher": 15,
+    "steen": 18,
+    "ter-borch": 18,
+    "van-mieris": 5
+   },
+   "classes_dropped_too_few_paintings": {
+    "fabritius": 1
+   },
+   "status": "computed",
+   "chance_balanced_accuracy": 0.125,
+   "primary": {
+    "seed": 0,
+    "balanced_accuracy": 0.35598776223776224,
+    "macro_f1": 0.34539390008140003,
+    "interval_95": {
+     "balanced_accuracy": [
+      0.26693051306332555,
+      0.4441422336344211
+     ],
+     "macro_f1": [
+      0.25844187769921445,
+      0.42695847837429524
+     ]
+    },
+    "per_class_recall": {
+     "de-hooch": 0.46153846153846156,
+     "dou": 0.6363636363636364,
+     "maes": 0.25,
+     "metsu": 0.0,
+     "netscher": 0.26666666666666666,
+     "steen": 0.2777777777777778,
+     "ter-borch": 0.5555555555555556,
+     "van-mieris": 0.4
+    },
+    "confusion_matrix": {
+     "labels": [
+      "de-hooch",
+      "dou",
+      "maes",
+      "metsu",
+      "netscher",
+      "steen",
+      "ter-borch",
+      "van-mieris"
+     ],
+     "rows_true_columns_predicted": [
+      [
+       6,
+       0,
+       3,
+       1,
+       0,
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       7,
+       0,
+       0,
+       1,
+       1,
+       1,
+       1
+      ],
+      [
+       5,
+       1,
+       4,
+       1,
+       2,
+       1,
+       1,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       2,
+       0,
+       3,
+       2
+      ],
+      [
+       0,
+       2,
+       1,
+       1,
+       4,
+       4,
+       2,
+       1
+      ],
+      [
+       1,
+       2,
+       2,
+       5,
+       2,
+       5,
+       1,
+       0
+      ],
+      [
+       2,
+       0,
+       1,
+       2,
+       0,
+       3,
+       10,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       1,
+       1,
+       0,
+       0,
+       2
+      ]
+     ]
+    },
+    "chosen_c_per_fold": [
+     1.0,
+     10.0,
+     0.1,
+     1.0,
+     0.1
+    ],
+    "fold_of_each_painting": {
+     "nga-1937.1.56": 0,
+     "nga-1937.1.57": 1,
+     "nga-1937.1.58": 2,
+     "nga-1937.1.63": 3,
+     "nga-1942.9.33": 2,
+     "nga-1942.9.34": 0,
+     "nga-1960.6.8": 2,
+     "nga-2014.136.32": 1,
+     "nga-2014.136.31": 2,
+     "nga-2016.118.1": 4,
+     "nga-2014.136.47": 1,
+     "nga-2014.136.45": 4,
+     "nga-2014.136.48": 0,
+     "nga-2016.22.6": 4,
+     "nga-2016.10.1": 0,
+     "rijks-SK-A-1259": 1,
+     "rijks-SK-A-1645": 0,
+     "rijks-SK-A-1646": 3,
+     "rijks-SK-A-1692": 3,
+     "rijks-SK-A-1693": 1,
+     "rijks-SK-A-1785": 0,
+     "rijks-SK-A-1786": 3,
+     "rijks-SK-A-182": 3,
+     "rijks-SK-A-2417": 0,
+     "rijks-SK-A-2418": 4,
+     "rijks-SK-A-246": 2,
+     "rijks-SK-A-250": 3,
+     "rijks-SK-A-2572": 1,
+     "rijks-SK-A-262": 3,
+     "rijks-SK-A-2627": 2,
+     "rijks-SK-A-2666": 1,
+     "rijks-SK-A-2668": 3,
+     "rijks-SK-A-292": 0,
+     "rijks-SK-A-3254": 0,
+     "rijks-SK-A-3331": 0,
+     "rijks-SK-A-3509": 4,
+     "rijks-SK-A-383": 0,
+     "rijks-SK-A-384": 1,
+     "rijks-SK-A-3842": 1,
+     "rijks-SK-A-385": 1,
+     "rijks-SK-A-386": 4,
+     "rijks-SK-A-387": 1,
+     "rijks-SK-A-388": 0,
+     "rijks-SK-A-389": 2,
+     "rijks-SK-A-390": 0,
+     "rijks-SK-A-3977": 4,
+     "rijks-SK-A-3978": 4,
+     "rijks-SK-A-402": 3,
+     "rijks-SK-A-403": 0,
+     "rijks-SK-A-4038": 2,
+     "rijks-SK-A-4039": 3,
+     "rijks-SK-A-404": 1,
+     "rijks-SK-A-4047": 4,
+     "rijks-SK-A-4052": 4,
+     "rijks-SK-A-4881": 4,
+     "rijks-SK-A-4888": 0,
+     "rijks-SK-A-4889": 1,
+     "rijks-SK-A-4981": 3,
+     "rijks-SK-A-672": 4,
+     "rijks-SK-A-686": 4,
+     "rijks-SK-A-707": 3,
+     "rijks-SK-A-718": 2,
+     "rijks-SK-A-729": 1,
+     "rijks-SK-A-86": 2,
+     "rijks-SK-A-87": 3,
+     "rijks-SK-A-88": 4,
+     "rijks-SK-C-1191": 2,
+     "rijks-SK-C-127": 3,
+     "rijks-SK-C-128": 0,
+     "rijks-SK-C-147": 1,
+     "rijks-SK-C-149": 1,
+     "rijks-SK-C-150": 1,
+     "rijks-SK-C-1611": 2,
+     "rijks-SK-C-176": 2,
+     "rijks-SK-C-177": 0,
+     "rijks-SK-C-182": 4,
+     "rijks-SK-C-184": 1,
+     "rijks-SK-C-194": 0,
+     "rijks-SK-C-195": 2,
+     "rijks-SK-C-230": 3,
+     "rijks-SK-C-231": 3,
+     "rijks-SK-C-232": 2,
+     "rijks-SK-C-233": 3,
+     "rijks-SK-C-560": 0,
+     "met-11.149.2": 2,
+     "met-11.149.3": 1,
+     "met-14.40.607": 1,
+     "met-14.40.612": 4,
+     "met-14.40.613": 3,
+     "met-14.40.617": 4,
+     "met-17.190.10": 2,
+     "met-17.190.20": 2,
+     "met-1971.73": 3,
+     "met-1976.100.25": 4,
+     "met-1982.60.30": 4,
+     "met-1982.60.32": 3,
+     "met-29.100.7": 3,
+     "met-32.100.15": 4,
+     "met-32.100.5": 0,
+     "met-40.64": 0,
+     "met-49.7.38": 2,
+     "met-89.15.15": 4,
+     "met-89.15.6": 2,
+     "met-91.26.11": 2
+    }
+   },
+   "repeats": [
+    {
+     "seed": 1,
+     "balanced_accuracy": 0.36406007187257183,
+     "macro_f1": 0.3455938587568284
+    },
+    {
+     "seed": 2,
+     "balanced_accuracy": 0.36874392968142966,
+     "macro_f1": 0.3503143130506868
+    },
+    {
+     "seed": 3,
+     "balanced_accuracy": 0.28127185314685316,
+     "macro_f1": 0.25890984015984014
+    },
+    {
+     "seed": 4,
+     "balanced_accuracy": 0.3411276223776224,
+     "macro_f1": 0.34368311427134957
+    }
+   ],
+   "balanced_accuracy_over_seeds": {
+    "mean": 0.34223824786324786,
+    "min": 0.28127185314685316,
+    "max": 0.36874392968142966
+   }
+  },
+  "artist_colour_only": {
+   "n_paintings": 104,
+   "n_independent_groups": 104,
+   "classes": {
+    "de-hooch": 13,
+    "dou": 11,
+    "maes": 16,
+    "metsu": 8,
+    "netscher": 15,
+    "steen": 18,
+    "ter-borch": 18,
+    "van-mieris": 5
+   },
+   "classes_dropped_too_few_paintings": {
+    "fabritius": 1
+   },
+   "status": "computed",
+   "chance_balanced_accuracy": 0.125,
+   "primary": {
+    "seed": 0,
+    "balanced_accuracy": 0.29490578865578865,
+    "macro_f1": 0.23673775271885739,
+    "interval_95": {
+     "balanced_accuracy": [
+      0.22105083284770788,
+      0.36962543099261846
+     ],
+     "macro_f1": [
+      0.1773784263032254,
+      0.30191072679399394
+     ]
+    },
+    "per_class_recall": {
+     "de-hooch": 0.07692307692307693,
+     "dou": 0.45454545454545453,
+     "maes": 0.25,
+     "metsu": 0.0,
+     "netscher": 0.0,
+     "steen": 0.16666666666666666,
+     "ter-borch": 0.6111111111111112,
+     "van-mieris": 0.8
+    },
+    "confusion_matrix": {
+     "labels": [
+      "de-hooch",
+      "dou",
+      "maes",
+      "metsu",
+      "netscher",
+      "steen",
+      "ter-borch",
+      "van-mieris"
+     ],
+     "rows_true_columns_predicted": [
+      [
+       1,
+       2,
+       2,
+       1,
+       1,
+       3,
+       2,
+       1
+      ],
+      [
+       1,
+       5,
+       0,
+       1,
+       2,
+       0,
+       2,
+       0
+      ],
+      [
+       2,
+       1,
+       4,
+       1,
+       3,
+       2,
+       1,
+       2
+      ],
+      [
+       1,
+       0,
+       1,
+       0,
+       0,
+       2,
+       3,
+       1
+      ],
+      [
+       1,
+       2,
+       1,
+       0,
+       0,
+       2,
+       6,
+       3
+      ],
+      [
+       5,
+       3,
+       2,
+       3,
+       0,
+       3,
+       0,
+       2
+      ],
+      [
+       1,
+       2,
+       2,
+       0,
+       1,
+       1,
+       11,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       4
+      ]
+     ]
+    },
+    "chosen_c_per_fold": [
+     0.1,
+     1.0,
+     0.1,
+     0.01,
+     0.1
+    ],
+    "fold_of_each_painting": {
+     "nga-1937.1.56": 0,
+     "nga-1937.1.57": 1,
+     "nga-1937.1.58": 2,
+     "nga-1937.1.63": 3,
+     "nga-1942.9.33": 2,
+     "nga-1942.9.34": 0,
+     "nga-1960.6.8": 2,
+     "nga-2014.136.32": 1,
+     "nga-2014.136.31": 2,
+     "nga-2016.118.1": 4,
+     "nga-2014.136.47": 1,
+     "nga-2014.136.45": 4,
+     "nga-2014.136.48": 0,
+     "nga-2016.22.6": 4,
+     "nga-2016.10.1": 0,
+     "rijks-SK-A-1259": 1,
+     "rijks-SK-A-1645": 0,
+     "rijks-SK-A-1646": 3,
+     "rijks-SK-A-1692": 3,
+     "rijks-SK-A-1693": 1,
+     "rijks-SK-A-1785": 0,
+     "rijks-SK-A-1786": 3,
+     "rijks-SK-A-182": 3,
+     "rijks-SK-A-2417": 0,
+     "rijks-SK-A-2418": 4,
+     "rijks-SK-A-246": 2,
+     "rijks-SK-A-250": 3,
+     "rijks-SK-A-2572": 1,
+     "rijks-SK-A-262": 3,
+     "rijks-SK-A-2627": 2,
+     "rijks-SK-A-2666": 1,
+     "rijks-SK-A-2668": 3,
+     "rijks-SK-A-292": 0,
+     "rijks-SK-A-3254": 0,
+     "rijks-SK-A-3331": 0,
+     "rijks-SK-A-3509": 4,
+     "rijks-SK-A-383": 0,
+     "rijks-SK-A-384": 1,
+     "rijks-SK-A-3842": 1,
+     "rijks-SK-A-385": 1,
+     "rijks-SK-A-386": 4,
+     "rijks-SK-A-387": 1,
+     "rijks-SK-A-388": 0,
+     "rijks-SK-A-389": 2,
+     "rijks-SK-A-390": 0,
+     "rijks-SK-A-3977": 4,
+     "rijks-SK-A-3978": 4,
+     "rijks-SK-A-402": 3,
+     "rijks-SK-A-403": 0,
+     "rijks-SK-A-4038": 2,
+     "rijks-SK-A-4039": 3,
+     "rijks-SK-A-404": 1,
+     "rijks-SK-A-4047": 4,
+     "rijks-SK-A-4052": 4,
+     "rijks-SK-A-4881": 4,
+     "rijks-SK-A-4888": 0,
+     "rijks-SK-A-4889": 1,
+     "rijks-SK-A-4981": 3,
+     "rijks-SK-A-672": 4,
+     "rijks-SK-A-686": 4,
+     "rijks-SK-A-707": 3,
+     "rijks-SK-A-718": 2,
+     "rijks-SK-A-729": 1,
+     "rijks-SK-A-86": 2,
+     "rijks-SK-A-87": 3,
+     "rijks-SK-A-88": 4,
+     "rijks-SK-C-1191": 2,
+     "rijks-SK-C-127": 3,
+     "rijks-SK-C-128": 0,
+     "rijks-SK-C-147": 1,
+     "rijks-SK-C-149": 1,
+     "rijks-SK-C-150": 1,
+     "rijks-SK-C-1611": 2,
+     "rijks-SK-C-176": 2,
+     "rijks-SK-C-177": 0,
+     "rijks-SK-C-182": 4,
+     "rijks-SK-C-184": 1,
+     "rijks-SK-C-194": 0,
+     "rijks-SK-C-195": 2,
+     "rijks-SK-C-230": 3,
+     "rijks-SK-C-231": 3,
+     "rijks-SK-C-232": 2,
+     "rijks-SK-C-233": 3,
+     "rijks-SK-C-560": 0,
+     "met-11.149.2": 2,
+     "met-11.149.3": 1,
+     "met-14.40.607": 1,
+     "met-14.40.612": 4,
+     "met-14.40.613": 3,
+     "met-14.40.617": 4,
+     "met-17.190.10": 2,
+     "met-17.190.20": 2,
+     "met-1971.73": 3,
+     "met-1976.100.25": 4,
+     "met-1982.60.30": 4,
+     "met-1982.60.32": 3,
+     "met-29.100.7": 3,
+     "met-32.100.15": 4,
+     "met-32.100.5": 0,
+     "met-40.64": 0,
+     "met-49.7.38": 2,
+     "met-89.15.15": 4,
+     "met-89.15.6": 2,
+     "met-91.26.11": 2
+    }
+   },
+   "repeats": [
+    {
+     "seed": 1,
+     "balanced_accuracy": 0.2549910159285159,
+     "macro_f1": 0.22003307848065912
+    },
+    {
+     "seed": 2,
+     "balanced_accuracy": 0.3392701048951049,
+     "macro_f1": 0.3063700489619274
+    },
+    {
+     "seed": 3,
+     "balanced_accuracy": 0.2630560411810412,
+     "macro_f1": 0.23212510231595165
+    },
+    {
+     "seed": 4,
+     "balanced_accuracy": 0.26783823815073815,
+     "macro_f1": 0.24197104978354977
+    }
+   ],
+   "balanced_accuracy_over_seeds": {
+    "mean": 0.2840122377622378,
+    "min": 0.2549910159285159,
+    "max": 0.3392701048951049
+   }
+  },
+  "institution_from_all_features": {
+   "n_paintings": 105,
+   "n_independent_groups": 105,
+   "classes": {
+    "National Gallery of Art, Washington": 15,
+    "Rijksmuseum, Amsterdam": 70,
+    "The Metropolitan Museum of Art, New York": 20
+   },
+   "classes_dropped_too_few_paintings": {},
+   "status": "computed",
+   "chance_balanced_accuracy": 0.3333333333333333,
+   "primary": {
+    "seed": 0,
+    "balanced_accuracy": 0.47222222222222215,
+    "macro_f1": 0.46038537306082244,
+    "interval_95": {
+     "balanced_accuracy": [
+      0.3626785714285714,
+      0.5857142857142857
+     ],
+     "macro_f1": [
+      0.35700874057539045,
+      0.5626064887118217
+     ]
+    },
+    "per_class_recall": {
+     "National Gallery of Art, Washington": 0.26666666666666666,
+     "Rijksmuseum, Amsterdam": 0.7,
+     "The Metropolitan Museum of Art, New York": 0.45
+    },
+    "confusion_matrix": {
+     "labels": [
+      "National Gallery of Art, Washington",
+      "Rijksmuseum, Amsterdam",
+      "The Metropolitan Museum of Art, New York"
+     ],
+     "rows_true_columns_predicted": [
+      [
+       4,
+       5,
+       6
+      ],
+      [
+       8,
+       49,
+       13
+      ],
+      [
+       4,
+       7,
+       9
+      ]
+     ]
+    },
+    "chosen_c_per_fold": [
+     1.0,
+     0.1,
+     1.0,
+     0.1,
+     0.01
+    ],
+    "fold_of_each_painting": {
+     "nga-1937.1.56": 3,
+     "nga-1937.1.57": 3,
+     "nga-1937.1.58": 0,
+     "nga-1937.1.63": 4,
+     "nga-1942.9.33": 0,
+     "nga-1942.9.34": 4,
+     "nga-1960.6.8": 0,
+     "nga-2014.136.32": 1,
+     "nga-2014.136.31": 2,
+     "nga-2016.118.1": 4,
+     "nga-2014.136.47": 1,
+     "nga-2014.136.45": 2,
+     "nga-2014.136.48": 2,
+     "nga-2016.22.6": 1,
+     "nga-2016.10.1": 3,
+     "rijks-SK-A-1259": 2,
+     "rijks-SK-A-1591": 0,
+     "rijks-SK-A-1645": 0,
+     "rijks-SK-A-1646": 3,
+     "rijks-SK-A-1692": 4,
+     "rijks-SK-A-1693": 1,
+     "rijks-SK-A-1785": 4,
+     "rijks-SK-A-1786": 3,
+     "rijks-SK-A-182": 1,
+     "rijks-SK-A-2417": 0,
+     "rijks-SK-A-2418": 2,
+     "rijks-SK-A-246": 0,
+     "rijks-SK-A-250": 2,
+     "rijks-SK-A-2572": 2,
+     "rijks-SK-A-262": 1,
+     "rijks-SK-A-2627": 1,
+     "rijks-SK-A-2666": 3,
+     "rijks-SK-A-2668": 1,
+     "rijks-SK-A-292": 4,
+     "rijks-SK-A-3254": 4,
+     "rijks-SK-A-3331": 0,
+     "rijks-SK-A-3509": 3,
+     "rijks-SK-A-383": 0,
+     "rijks-SK-A-384": 2,
+     "rijks-SK-A-3842": 4,
+     "rijks-SK-A-385": 1,
+     "rijks-SK-A-386": 2,
+     "rijks-SK-A-387": 3,
+     "rijks-SK-A-388": 0,
+     "rijks-SK-A-389": 0,
+     "rijks-SK-A-390": 3,
+     "rijks-SK-A-3977": 3,
+     "rijks-SK-A-3978": 4,
+     "rijks-SK-A-402": 2,
+     "rijks-SK-A-403": 1,
+     "rijks-SK-A-4038": 2,
+     "rijks-SK-A-4039": 2,
+     "rijks-SK-A-404": 1,
+     "rijks-SK-A-4047": 0,
+     "rijks-SK-A-4052": 4,
+     "rijks-SK-A-4881": 3,
+     "rijks-SK-A-4888": 1,
+     "rijks-SK-A-4889": 3,
+     "rijks-SK-A-4981": 2,
+     "rijks-SK-A-672": 4,
+     "rijks-SK-A-686": 3,
+     "rijks-SK-A-707": 4,
+     "rijks-SK-A-718": 0,
+     "rijks-SK-A-729": 3,
+     "rijks-SK-A-86": 0,
+     "rijks-SK-A-87": 3,
+     "rijks-SK-A-88": 4,
+     "rijks-SK-C-1191": 1,
+     "rijks-SK-C-127": 1,
+     "rijks-SK-C-128": 4,
+     "rijks-SK-C-147": 2,
+     "rijks-SK-C-149": 1,
+     "rijks-SK-C-150": 4,
+     "rijks-SK-C-1611": 2,
+     "rijks-SK-C-176": 4,
+     "rijks-SK-C-177": 2,
+     "rijks-SK-C-182": 0,
+     "rijks-SK-C-184": 1,
+     "rijks-SK-C-194": 3,
+     "rijks-SK-C-195": 0,
+     "rijks-SK-C-230": 4,
+     "rijks-SK-C-231": 1,
+     "rijks-SK-C-232": 3,
+     "rijks-SK-C-233": 0,
+     "rijks-SK-C-560": 2,
+     "met-11.149.2": 0,
+     "met-11.149.3": 2,
+     "met-14.40.607": 1,
+     "met-14.40.612": 1,
+     "met-14.40.613": 3,
+     "met-14.40.617": 0,
+     "met-17.190.10": 2,
+     "met-17.190.20": 3,
+     "met-1971.73": 3,
+     "met-1976.100.25": 1,
+     "met-1982.60.30": 0,
+     "met-1982.60.32": 4,
+     "met-29.100.7": 0,
+     "met-32.100.15": 2,
+     "met-32.100.5": 4,
+     "met-40.64": 4,
+     "met-49.7.38": 2,
+     "met-89.15.15": 3,
+     "met-89.15.6": 1,
+     "met-91.26.11": 4
+    }
+   },
+   "repeats": [
+    {
+     "seed": 1,
+     "balanced_accuracy": 0.5555555555555555,
+     "macro_f1": 0.5310077519379844
+    },
+    {
+     "seed": 2,
+     "balanced_accuracy": 0.542063492063492,
+     "macro_f1": 0.5275988006481843
+    },
+    {
+     "seed": 3,
+     "balanced_accuracy": 0.5452380952380953,
+     "macro_f1": 0.5194969019001885
+    },
+    {
+     "seed": 4,
+     "balanced_accuracy": 0.5904761904761905,
+     "macro_f1": 0.5542328042328043
+    }
+   ],
+   "balanced_accuracy_over_seeds": {
+    "mean": 0.5411111111111111,
+    "min": 0.47222222222222215,
+    "max": 0.5904761904761905
+   }
+  },
+  "artist_from_trivial_values": {
+   "n_paintings": 104,
+   "n_independent_groups": 104,
+   "classes": {
+    "de-hooch": 13,
+    "dou": 11,
+    "maes": 16,
+    "metsu": 8,
+    "netscher": 15,
+    "steen": 18,
+    "ter-borch": 18,
+    "van-mieris": 5
+   },
+   "classes_dropped_too_few_paintings": {
+    "fabritius": 1
+   },
+   "status": "computed",
+   "chance_balanced_accuracy": 0.125,
+   "primary": {
+    "seed": 0,
+    "balanced_accuracy": 0.23509493978243978,
+    "macro_f1": 0.17956636500754147,
+    "interval_95": {
+     "balanced_accuracy": [
+      0.15247796474358977,
+      0.3118452250874126
+     ],
+     "macro_f1": [
+      0.11709409506723462,
+      0.2375734505545712
+     ]
+    },
+    "per_class_recall": {
+     "de-hooch": 0.5384615384615384,
+     "dou": 0.09090909090909091,
+     "maes": 0.0625,
+     "metsu": 0.0,
+     "netscher": 0.2,
+     "steen": 0.3333333333333333,
+     "ter-borch": 0.05555555555555555,
+     "van-mieris": 0.6
+    },
+    "confusion_matrix": {
+     "labels": [
+      "de-hooch",
+      "dou",
+      "maes",
+      "metsu",
+      "netscher",
+      "steen",
+      "ter-borch",
+      "van-mieris"
+     ],
+     "rows_true_columns_predicted": [
+      [
+       7,
+       1,
+       1,
+       0,
+       0,
+       4,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       1,
+       3,
+       0,
+       1,
+       5
+      ],
+      [
+       6,
+       1,
+       1,
+       1,
+       2,
+       3,
+       2,
+       0
+      ],
+      [
+       4,
+       2,
+       0,
+       0,
+       0,
+       0,
+       0,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       1,
+       3,
+       1,
+       2,
+       2
+      ],
+      [
+       6,
+       3,
+       0,
+       1,
+       1,
+       6,
+       0,
+       1
+      ],
+      [
+       3,
+       4,
+       1,
+       1,
+       0,
+       1,
+       1,
+       7
+      ],
+      [
+       0,
+       1,
+       0,
+       0,
+       0,
+       1,
+       0,
+       3
+      ]
+     ]
+    },
+    "chosen_c_per_fold": [
+     0.01,
+     1.0,
+     1.0,
+     0.1,
+     0.1
+    ],
+    "fold_of_each_painting": {
+     "nga-1937.1.56": 0,
+     "nga-1937.1.57": 1,
+     "nga-1937.1.58": 2,
+     "nga-1937.1.63": 3,
+     "nga-1942.9.33": 2,
+     "nga-1942.9.34": 0,
+     "nga-1960.6.8": 2,
+     "nga-2014.136.32": 1,
+     "nga-2014.136.31": 2,
+     "nga-2016.118.1": 4,
+     "nga-2014.136.47": 1,
+     "nga-2014.136.45": 4,
+     "nga-2014.136.48": 0,
+     "nga-2016.22.6": 4,
+     "nga-2016.10.1": 0,
+     "rijks-SK-A-1259": 1,
+     "rijks-SK-A-1645": 0,
+     "rijks-SK-A-1646": 3,
+     "rijks-SK-A-1692": 3,
+     "rijks-SK-A-1693": 1,
+     "rijks-SK-A-1785": 0,
+     "rijks-SK-A-1786": 3,
+     "rijks-SK-A-182": 3,
+     "rijks-SK-A-2417": 0,
+     "rijks-SK-A-2418": 4,
+     "rijks-SK-A-246": 2,
+     "rijks-SK-A-250": 3,
+     "rijks-SK-A-2572": 1,
+     "rijks-SK-A-262": 3,
+     "rijks-SK-A-2627": 2,
+     "rijks-SK-A-2666": 1,
+     "rijks-SK-A-2668": 3,
+     "rijks-SK-A-292": 0,
+     "rijks-SK-A-3254": 0,
+     "rijks-SK-A-3331": 0,
+     "rijks-SK-A-3509": 4,
+     "rijks-SK-A-383": 0,
+     "rijks-SK-A-384": 1,
+     "rijks-SK-A-3842": 1,
+     "rijks-SK-A-385": 1,
+     "rijks-SK-A-386": 4,
+     "rijks-SK-A-387": 1,
+     "rijks-SK-A-388": 0,
+     "rijks-SK-A-389": 2,
+     "rijks-SK-A-390": 0,
+     "rijks-SK-A-3977": 4,
+     "rijks-SK-A-3978": 4,
+     "rijks-SK-A-402": 3,
+     "rijks-SK-A-403": 0,
+     "rijks-SK-A-4038": 2,
+     "rijks-SK-A-4039": 3,
+     "rijks-SK-A-404": 1,
+     "rijks-SK-A-4047": 4,
+     "rijks-SK-A-4052": 4,
+     "rijks-SK-A-4881": 4,
+     "rijks-SK-A-4888": 0,
+     "rijks-SK-A-4889": 1,
+     "rijks-SK-A-4981": 3,
+     "rijks-SK-A-672": 4,
+     "rijks-SK-A-686": 4,
+     "rijks-SK-A-707": 3,
+     "rijks-SK-A-718": 2,
+     "rijks-SK-A-729": 1,
+     "rijks-SK-A-86": 2,
+     "rijks-SK-A-87": 3,
+     "rijks-SK-A-88": 4,
+     "rijks-SK-C-1191": 2,
+     "rijks-SK-C-127": 3,
+     "rijks-SK-C-128": 0,
+     "rijks-SK-C-147": 1,
+     "rijks-SK-C-149": 1,
+     "rijks-SK-C-150": 1,
+     "rijks-SK-C-1611": 2,
+     "rijks-SK-C-176": 2,
+     "rijks-SK-C-177": 0,
+     "rijks-SK-C-182": 4,
+     "rijks-SK-C-184": 1,
+     "rijks-SK-C-194": 0,
+     "rijks-SK-C-195": 2,
+     "rijks-SK-C-230": 3,
+     "rijks-SK-C-231": 3,
+     "rijks-SK-C-232": 2,
+     "rijks-SK-C-233": 3,
+     "rijks-SK-C-560": 0,
+     "met-11.149.2": 2,
+     "met-11.149.3": 1,
+     "met-14.40.607": 1,
+     "met-14.40.612": 4,
+     "met-14.40.613": 3,
+     "met-14.40.617": 4,
+     "met-17.190.10": 2,
+     "met-17.190.20": 2,
+     "met-1971.73": 3,
+     "met-1976.100.25": 4,
+     "met-1982.60.30": 4,
+     "met-1982.60.32": 3,
+     "met-29.100.7": 3,
+     "met-32.100.15": 4,
+     "met-32.100.5": 0,
+     "met-40.64": 0,
+     "met-49.7.38": 2,
+     "met-89.15.15": 4,
+     "met-89.15.6": 2,
+     "met-91.26.11": 2
+    }
+   },
+   "repeats": [
+    {
+     "seed": 1,
+     "balanced_accuracy": 0.24373543123543123,
+     "macro_f1": 0.14819616093201
+    },
+    {
+     "seed": 2,
+     "balanced_accuracy": 0.22598824786324784,
+     "macro_f1": 0.17159038691296755
+    },
+    {
+     "seed": 3,
+     "balanced_accuracy": 0.24115918803418804,
+     "macro_f1": 0.1878453992815695
+    },
+    {
+     "seed": 4,
+     "balanced_accuracy": 0.24912951631701633,
+     "macro_f1": 0.18471580249019273
+    }
+   ],
+   "balanced_accuracy_over_seeds": {
+    "mean": 0.23902146464646465,
+    "min": 0.22598824786324784,
+    "max": 0.24912951631701633
+   }
+  },
+  "institution_from_trivial_values": {
+   "n_paintings": 105,
+   "n_independent_groups": 105,
+   "classes": {
+    "National Gallery of Art, Washington": 15,
+    "Rijksmuseum, Amsterdam": 70,
+    "The Metropolitan Museum of Art, New York": 20
+   },
+   "classes_dropped_too_few_paintings": {},
+   "status": "computed",
+   "chance_balanced_accuracy": 0.3333333333333333,
+   "primary": {
+    "seed": 0,
+    "balanced_accuracy": 0.7261904761904762,
+    "macro_f1": 0.6702829413960433,
+    "interval_95": {
+     "balanced_accuracy": [
+      0.6245833333333334,
+      0.8253968253968255
+     ],
+     "macro_f1": [
+      0.5788690284857112,
+      0.7606741760510007
+     ]
+    },
+    "per_class_recall": {
+     "National Gallery of Art, Washington": 0.8,
+     "Rijksmuseum, Amsterdam": 0.7285714285714285,
+     "The Metropolitan Museum of Art, New York": 0.65
+    },
+    "confusion_matrix": {
+     "labels": [
+      "National Gallery of Art, Washington",
+      "Rijksmuseum, Amsterdam",
+      "The Metropolitan Museum of Art, New York"
+     ],
+     "rows_true_columns_predicted": [
+      [
+       12,
+       2,
+       1
+      ],
+      [
+       15,
+       51,
+       4
+      ],
+      [
+       5,
+       2,
+       13
+      ]
+     ]
+    },
+    "chosen_c_per_fold": [
+     0.01,
+     0.1,
+     0.1,
+     10.0,
+     0.1
+    ],
+    "fold_of_each_painting": {
+     "nga-1937.1.56": 3,
+     "nga-1937.1.57": 3,
+     "nga-1937.1.58": 0,
+     "nga-1937.1.63": 4,
+     "nga-1942.9.33": 0,
+     "nga-1942.9.34": 4,
+     "nga-1960.6.8": 0,
+     "nga-2014.136.32": 1,
+     "nga-2014.136.31": 2,
+     "nga-2016.118.1": 4,
+     "nga-2014.136.47": 1,
+     "nga-2014.136.45": 2,
+     "nga-2014.136.48": 2,
+     "nga-2016.22.6": 1,
+     "nga-2016.10.1": 3,
+     "rijks-SK-A-1259": 2,
+     "rijks-SK-A-1591": 0,
+     "rijks-SK-A-1645": 0,
+     "rijks-SK-A-1646": 3,
+     "rijks-SK-A-1692": 4,
+     "rijks-SK-A-1693": 1,
+     "rijks-SK-A-1785": 4,
+     "rijks-SK-A-1786": 3,
+     "rijks-SK-A-182": 1,
+     "rijks-SK-A-2417": 0,
+     "rijks-SK-A-2418": 2,
+     "rijks-SK-A-246": 0,
+     "rijks-SK-A-250": 2,
+     "rijks-SK-A-2572": 2,
+     "rijks-SK-A-262": 1,
+     "rijks-SK-A-2627": 1,
+     "rijks-SK-A-2666": 3,
+     "rijks-SK-A-2668": 1,
+     "rijks-SK-A-292": 4,
+     "rijks-SK-A-3254": 4,
+     "rijks-SK-A-3331": 0,
+     "rijks-SK-A-3509": 3,
+     "rijks-SK-A-383": 0,
+     "rijks-SK-A-384": 2,
+     "rijks-SK-A-3842": 4,
+     "rijks-SK-A-385": 1,
+     "rijks-SK-A-386": 2,
+     "rijks-SK-A-387": 3,
+     "rijks-SK-A-388": 0,
+     "rijks-SK-A-389": 0,
+     "rijks-SK-A-390": 3,
+     "rijks-SK-A-3977": 3,
+     "rijks-SK-A-3978": 4,
+     "rijks-SK-A-402": 2,
+     "rijks-SK-A-403": 1,
+     "rijks-SK-A-4038": 2,
+     "rijks-SK-A-4039": 2,
+     "rijks-SK-A-404": 1,
+     "rijks-SK-A-4047": 0,
+     "rijks-SK-A-4052": 4,
+     "rijks-SK-A-4881": 3,
+     "rijks-SK-A-4888": 1,
+     "rijks-SK-A-4889": 3,
+     "rijks-SK-A-4981": 2,
+     "rijks-SK-A-672": 4,
+     "rijks-SK-A-686": 3,
+     "rijks-SK-A-707": 4,
+     "rijks-SK-A-718": 0,
+     "rijks-SK-A-729": 3,
+     "rijks-SK-A-86": 0,
+     "rijks-SK-A-87": 3,
+     "rijks-SK-A-88": 4,
+     "rijks-SK-C-1191": 1,
+     "rijks-SK-C-127": 1,
+     "rijks-SK-C-128": 4,
+     "rijks-SK-C-147": 2,
+     "rijks-SK-C-149": 1,
+     "rijks-SK-C-150": 4,
+     "rijks-SK-C-1611": 2,
+     "rijks-SK-C-176": 4,
+     "rijks-SK-C-177": 2,
+     "rijks-SK-C-182": 0,
+     "rijks-SK-C-184": 1,
+     "rijks-SK-C-194": 3,
+     "rijks-SK-C-195": 0,
+     "rijks-SK-C-230": 4,
+     "rijks-SK-C-231": 1,
+     "rijks-SK-C-232": 3,
+     "rijks-SK-C-233": 0,
+     "rijks-SK-C-560": 2,
+     "met-11.149.2": 0,
+     "met-11.149.3": 2,
+     "met-14.40.607": 1,
+     "met-14.40.612": 1,
+     "met-14.40.613": 3,
+     "met-14.40.617": 0,
+     "met-17.190.10": 2,
+     "met-17.190.20": 3,
+     "met-1971.73": 3,
+     "met-1976.100.25": 1,
+     "met-1982.60.30": 0,
+     "met-1982.60.32": 4,
+     "met-29.100.7": 0,
+     "met-32.100.15": 2,
+     "met-32.100.5": 4,
+     "met-40.64": 4,
+     "met-49.7.38": 2,
+     "met-89.15.15": 3,
+     "met-89.15.6": 1,
+     "met-91.26.11": 4
+    }
+   },
+   "repeats": [
+    {
+     "seed": 1,
+     "balanced_accuracy": 0.6992063492063493,
+     "macro_f1": 0.6709673768497298
+    },
+    {
+     "seed": 2,
+     "balanced_accuracy": 0.703968253968254,
+     "macro_f1": 0.6644856449681379
+    },
+    {
+     "seed": 3,
+     "balanced_accuracy": 0.7087301587301588,
+     "macro_f1": 0.6744807497467072
+    },
+    {
+     "seed": 4,
+     "balanced_accuracy": 0.6865079365079364,
+     "macro_f1": 0.6448170731707318
+    }
+   ],
+   "balanced_accuracy_over_seeds": {
+    "mean": 0.704920634920635,
+    "min": 0.6865079365079364,
+    "max": 0.7261904761904762
+   }
+  },
+  "artist_within_institution": {
+   "National Gallery of Art, Washington": {
+    "n_paintings": 0,
+    "n_independent_groups": 0,
+    "classes": {},
+    "classes_dropped_too_few_paintings": {
+     "de-hooch": 4,
+     "dou": 2,
+     "maes": 1,
+     "metsu": 1,
+     "netscher": 1,
+     "steen": 1,
+     "ter-borch": 3,
+     "van-mieris": 2
+    },
+    "status": "insufficient_data",
+    "reason": "fewer than two classes have enough paintings"
+   },
+   "Rijksmuseum, Amsterdam": {
+    "n_paintings": 62,
+    "n_independent_groups": 62,
+    "classes": {
+     "de-hooch": 5,
+     "dou": 7,
+     "maes": 10,
+     "netscher": 13,
+     "steen": 17,
+     "ter-borch": 10
+    },
+    "classes_dropped_too_few_paintings": {
+     "fabritius": 1,
+     "metsu": 4,
+     "van-mieris": 3
+    },
+    "status": "computed",
+    "chance_balanced_accuracy": 0.16666666666666666,
+    "primary": {
+     "seed": 0,
+     "balanced_accuracy": 0.4993104934281405,
+     "macro_f1": 0.450515568546259,
+     "interval_95": {
+      "balanced_accuracy": [
+       0.38580397543632833,
+       0.6203859620771387
+      ],
+      "macro_f1": [
+       0.3364170068001337,
+       0.573991659272897
+      ]
+     },
+     "per_class_recall": {
+      "de-hooch": 0.8,
+      "dou": 0.5714285714285714,
+      "maes": 0.3,
+      "netscher": 0.15384615384615385,
+      "steen": 0.47058823529411764,
+      "ter-borch": 0.7
+     },
+     "confusion_matrix": {
+      "labels": [
+       "de-hooch",
+       "dou",
+       "maes",
+       "netscher",
+       "steen",
+       "ter-borch"
+      ],
+      "rows_true_columns_predicted": [
+       [
+        4,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        4,
+        0,
+        0,
+        1,
+        1
+       ],
+       [
+        3,
+        0,
+        3,
+        2,
+        1,
+        1
+       ],
+       [
+        1,
+        4,
+        0,
+        2,
+        5,
+        1
+       ],
+       [
+        1,
+        1,
+        1,
+        4,
+        8,
+        2
+       ],
+       [
+        0,
+        0,
+        1,
+        0,
+        2,
+        7
+       ]
+      ]
+     },
+     "chosen_c_per_fold": [
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+     ],
+     "fold_of_each_painting": {
+      "rijks-SK-A-1259": 2,
+      "rijks-SK-A-1645": 3,
+      "rijks-SK-A-1646": 1,
+      "rijks-SK-A-1692": 4,
+      "rijks-SK-A-1693": 2,
+      "rijks-SK-A-1785": 0,
+      "rijks-SK-A-1786": 0,
+      "rijks-SK-A-182": 1,
+      "rijks-SK-A-2417": 1,
+      "rijks-SK-A-2418": 2,
+      "rijks-SK-A-246": 3,
+      "rijks-SK-A-2572": 3,
+      "rijks-SK-A-2627": 3,
+      "rijks-SK-A-2666": 3,
+      "rijks-SK-A-2668": 3,
+      "rijks-SK-A-292": 4,
+      "rijks-SK-A-3254": 4,
+      "rijks-SK-A-3331": 0,
+      "rijks-SK-A-3509": 4,
+      "rijks-SK-A-383": 2,
+      "rijks-SK-A-384": 1,
+      "rijks-SK-A-3842": 3,
+      "rijks-SK-A-385": 4,
+      "rijks-SK-A-386": 0,
+      "rijks-SK-A-387": 4,
+      "rijks-SK-A-388": 2,
+      "rijks-SK-A-389": 0,
+      "rijks-SK-A-390": 1,
+      "rijks-SK-A-3977": 1,
+      "rijks-SK-A-3978": 4,
+      "rijks-SK-A-402": 4,
+      "rijks-SK-A-403": 4,
+      "rijks-SK-A-4038": 3,
+      "rijks-SK-A-4039": 1,
+      "rijks-SK-A-404": 2,
+      "rijks-SK-A-4047": 1,
+      "rijks-SK-A-4052": 4,
+      "rijks-SK-A-4881": 2,
+      "rijks-SK-A-4888": 4,
+      "rijks-SK-A-4889": 0,
+      "rijks-SK-A-4981": 3,
+      "rijks-SK-A-686": 2,
+      "rijks-SK-A-707": 0,
+      "rijks-SK-A-718": 0,
+      "rijks-SK-A-729": 1,
+      "rijks-SK-A-86": 0,
+      "rijks-SK-A-87": 4,
+      "rijks-SK-A-88": 0,
+      "rijks-SK-C-1191": 2,
+      "rijks-SK-C-127": 2,
+      "rijks-SK-C-128": 1,
+      "rijks-SK-C-147": 0,
+      "rijks-SK-C-149": 4,
+      "rijks-SK-C-150": 3,
+      "rijks-SK-C-1611": 3,
+      "rijks-SK-C-176": 0,
+      "rijks-SK-C-194": 1,
+      "rijks-SK-C-195": 2,
+      "rijks-SK-C-230": 3,
+      "rijks-SK-C-231": 1,
+      "rijks-SK-C-232": 0,
+      "rijks-SK-C-233": 2
+     }
+    },
+    "repeats": [
+     {
+      "seed": 1,
+      "balanced_accuracy": 0.49252316311139843,
+      "macro_f1": 0.4456384015594543
+     },
+     {
+      "seed": 2,
+      "balanced_accuracy": 0.4610213316095669,
+      "macro_f1": 0.44249999999999995
+     },
+     {
+      "seed": 3,
+      "balanced_accuracy": 0.42934712346477055,
+      "macro_f1": 0.39075978487743196
+     },
+     {
+      "seed": 4,
+      "balanced_accuracy": 0.47585649644473166,
+      "macro_f1": 0.45372200263504614
+     }
+    ],
+    "balanced_accuracy_over_seeds": {
+     "mean": 0.4716117216117216,
+     "min": 0.42934712346477055,
+     "max": 0.4993104934281405
+    }
+   },
+   "The Metropolitan Museum of Art, New York": {
+    "n_paintings": 10,
+    "n_independent_groups": 10,
+    "classes": {
+     "maes": 5,
+     "ter-borch": 5
+    },
+    "classes_dropped_too_few_paintings": {
+     "de-hooch": 4,
+     "dou": 2,
+     "metsu": 3,
+     "netscher": 1
+    },
+    "status": "computed",
+    "chance_balanced_accuracy": 0.5,
+    "primary": {
+     "seed": 0,
+     "balanced_accuracy": 0.6,
+     "macro_f1": 0.6,
+     "interval_95": {
+      "balanced_accuracy": [
+       0.30000000000000004,
+       0.9
+      ],
+      "macro_f1": [
+       0.29292929292929293,
+       0.898989898989899
+      ]
+     },
+     "per_class_recall": {
+      "maes": 0.6,
+      "ter-borch": 0.6
+     },
+     "confusion_matrix": {
+      "labels": [
+       "maes",
+       "ter-borch"
+      ],
+      "rows_true_columns_predicted": [
+       [
+        3,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     },
+     "chosen_c_per_fold": [
+      1.0,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+     ],
+     "fold_of_each_painting": {
+      "met-11.149.2": 1,
+      "met-11.149.3": 2,
+      "met-14.40.612": 0,
+      "met-14.40.617": 2,
+      "met-17.190.10": 0,
+      "met-1971.73": 4,
+      "met-1982.60.30": 3,
+      "met-32.100.5": 3,
+      "met-49.7.38": 1,
+      "met-89.15.15": 4
+     }
+    },
+    "repeats": [
+     {
+      "seed": 1,
+      "balanced_accuracy": 0.5,
+      "macro_f1": 0.4949494949494949
+     },
+     {
+      "seed": 2,
+      "balanced_accuracy": 0.5,
+      "macro_f1": 0.4949494949494949
+     },
+     {
+      "seed": 3,
+      "balanced_accuracy": 0.5,
+      "macro_f1": 0.4949494949494949
+     },
+     {
+      "seed": 4,
+      "balanced_accuracy": 0.7,
+      "macro_f1": 0.696969696969697
+     }
+    ],
+    "balanced_accuracy_over_seeds": {
+     "mean": 0.5599999999999999,
+     "min": 0.5,
+     "max": 0.7
+    }
+   }
+  },
+  "leave_one_institution_out": {
+   "by_held_out_institution": {
+    "National Gallery of Art, Washington": {
+     "train_classes": {
+      "de-hooch": 9,
+      "dou": 9,
+      "maes": 15,
+      "metsu": 7,
+      "netscher": 14,
+      "steen": 17,
+      "ter-borch": 15
+     },
+     "train_classes_dropped": {
+      "fabritius": 1,
+      "van-mieris": 3
+     },
+     "test_classes": {
+      "de-hooch": 4,
+      "dou": 2,
+      "maes": 1,
+      "metsu": 1,
+      "netscher": 1,
+      "steen": 1,
+      "ter-borch": 3
+     },
+     "n_test_paintings": 13,
+     "status": "computed",
+     "chosen_c": 0.1,
+     "n_correct": 5,
+     "chance_accuracy": 0.14285714285714285,
+     "correct_by_artist": {
+      "de-hooch": "2/4",
+      "dou": "1/2",
+      "maes": "0/1",
+      "metsu": "0/1",
+      "netscher": "0/1",
+      "steen": "0/1",
+      "ter-borch": "2/3"
+     }
+    },
+    "Rijksmuseum, Amsterdam": {
+     "train_classes": {
+      "de-hooch": 8,
+      "maes": 6,
+      "ter-borch": 8
+     },
+     "train_classes_dropped": {
+      "dou": 4,
+      "metsu": 4,
+      "netscher": 2,
+      "steen": 1,
+      "van-mieris": 2
+     },
+     "test_classes": {
+      "de-hooch": 5,
+      "maes": 10,
+      "ter-borch": 10
+     },
+     "n_test_paintings": 25,
+     "status": "computed",
+     "chosen_c": 0.01,
+     "n_correct": 14,
+     "chance_accuracy": 0.3333333333333333,
+     "correct_by_artist": {
+      "de-hooch": "5/5",
+      "maes": "1/10",
+      "ter-borch": "8/10"
+     }
+    },
+    "The Metropolitan Museum of Art, New York": {
+     "train_classes": {
+      "de-hooch": 9,
+      "dou": 9,
+      "maes": 11,
+      "metsu": 5,
+      "netscher": 14,
+      "steen": 18,
+      "ter-borch": 13,
+      "van-mieris": 5
+     },
+     "train_classes_dropped": {
+      "fabritius": 1
+     },
+     "test_classes": {
+      "de-hooch": 4,
+      "dou": 2,
+      "maes": 5,
+      "metsu": 3,
+      "netscher": 1,
+      "ter-borch": 5
+     },
+     "n_test_paintings": 20,
+     "status": "computed",
+     "chosen_c": 1.0,
+     "n_correct": 4,
+     "chance_accuracy": 0.125,
+     "correct_by_artist": {
+      "de-hooch": "0/4",
+      "dou": "0/2",
+      "maes": "0/5",
+      "metsu": "0/3",
+      "netscher": "0/1",
+      "ter-borch": "4/5"
+     }
+    }
+   },
+   "status": "computed",
+   "pooled": {
+    "n_paintings": 58,
+    "classes": {
+     "de-hooch": 13,
+     "dou": 4,
+     "maes": 16,
+     "metsu": 4,
+     "netscher": 2,
+     "steen": 1,
+     "ter-borch": 18
+    },
+    "chance_balanced_accuracy": 0.14285714285714285,
+    "n_correct": 23,
+    "balanced_accuracy": 0.23267704517704518,
+    "macro_f1": 0.19102953498114789,
+    "interval_95": {
+     "balanced_accuracy": [
+      0.15628243284493287,
+      0.31410447191697194
+     ],
+     "macro_f1": [
+      0.12480367701404285,
+      0.2620988194919116
+     ]
+    },
+    "confusion_matrix": {
+     "labels": [
+      "de-hooch",
+      "dou",
+      "maes",
+      "metsu",
+      "netscher",
+      "steen",
+      "ter-borch"
+     ],
+     "rows_true_columns_predicted": [
+      [
+       7,
+       0,
+       2,
+       0,
+       1,
+       0,
+       3
+      ],
+      [
+       0,
+       1,
+       0,
+       1,
+       1,
+       0,
+       1
+      ],
+      [
+       9,
+       0,
+       1,
+       0,
+       1,
+       1,
+       2
+      ],
+      [
+       0,
+       1,
+       1,
+       0,
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       1,
+       1,
+       0,
+       0,
+       0,
+       14
+      ]
+     ]
+    },
+    "note": "Each painting is predicted by a model that never saw its institution. The interval treats the three fitted models as fixed."
+   }
+  }
+ },
+ "caveats": [
+  "Research output, not an attribution or authentication result.",
+  "Follow-up planned after the M1 results were seen; 86 of these paintings were in M1.",
+  "Classes are small; read the intervals, not the point estimates.",
+  "Institutions differ in image processing; the Met images have no server-side resize."
+ ]
+}

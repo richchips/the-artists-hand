@@ -143,3 +143,36 @@ def test_permutation_test_resumes_from_cache_with_identical_result(tmp_path):
     other_x, _, _ = blobs(separation=1.0, seed=9)
     with pytest.raises(n.Incomplete):
         n.permutation_scores(other_x, y, g, cache=cache, deadline=0.0, **kwargs)
+
+
+CONFIG = {"min_paintings_per_class": 5, "c_grid": GRID, "inner_folds": 3, "primary_seed": 0,
+          "bootstrap_resamples": 200, "bootstrap_seed": 0}
+
+
+def _three_museums(shift):
+    """Blobs split over three synthetic institutions; ``shift`` moves one of them."""
+    x, y, g = blobs(per_class=18, classes=3, separation=5.0)
+    institutions = np.array([f"museum-{i % 3}" for i in range(len(y))])
+    x = x.copy()
+    x[institutions == "museum-2", 3] += shift
+    return x, y, institutions, g
+
+
+def test_leave_one_institution_out_recovers_artists_when_museums_agree():
+    from artist_hand.evaluation.followup import leave_one_institution_out
+
+    result = leave_one_institution_out(*_three_museums(0.0), CONFIG)
+    assert result["status"] == "computed" and result["pooled"]["n_paintings"] == 54
+    assert result["pooled"]["balanced_accuracy"] > 0.95
+    assert set(result["by_held_out_institution"]) == {"museum-0", "museum-1", "museum-2"}
+
+
+def test_leave_one_institution_out_reports_insufficient_training_data():
+    from artist_hand.evaluation.followup import leave_one_institution_out
+
+    x, y, institutions, g = _three_museums(0.0)
+    few = np.concatenate([np.flatnonzero(institutions == "museum-0"),
+                          np.flatnonzero(institutions != "museum-0")[:3]])
+    result = leave_one_institution_out(x[few], y[few], institutions[few], g[few], CONFIG)
+    held = result["by_held_out_institution"]
+    assert held["museum-0"]["status"] == "insufficient_data"

@@ -15,7 +15,7 @@ All milestones are planned, not completed, unless marked.
 - Painting-level pooled baseline and grouped evaluation, leakage tests.
 - CLI reproducible JSON report with actual sample counts and metrics.
 
-## M2: Feasibility gate
+## M2: Feasibility gate *(preparatory run done; see experiments/m2-cross-museum-followup)*
 - Source-institution classifier, leave-one-institution-out, trivial baselines.
 - Analogue task on master-versus-studio groups.
 - Written go / no-go decision for the Vermeer case against the stop rules in the protocol. A no-go is reported and published.

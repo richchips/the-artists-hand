@@ -37,6 +37,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 CHALLENGE_FILE = REPO_ROOT / "case_studies" / "vermeer" / "challenge_works.json"
 
 
+# Non-pictorial values: format and photography, nothing about what is painted (decision 0004).
+TRIVIAL_NAMES = ("log_height_mm", "log_width_mm", "delivered_px_per_mm", "jpeg_bytes_per_pixel")
+
+
 class ImageMismatchError(RuntimeError):
     """The cached image is not the one the manifest describes."""
 
@@ -57,9 +61,18 @@ def painting_features(record: ArtworkRecord, images: Path) -> dict | None:
     if len(patches) < MIN_PATCHES:
         return None
     matrix = np.stack([patch_features(patch) for patch in patches])
+    delivered_pixels = image_record.width_px * image_record.height_px
     return {
         "pooled": pool(matrix),
         "global_colour": global_colour(array),
+        "trivial": np.array(
+            [
+                np.log(record.height_mm),
+                np.log(record.width_mm),
+                scale,
+                len(payload) / delivered_pixels,
+            ]
+        ),
         "n_patches": len(patches),
     }
 
@@ -90,7 +103,8 @@ def extract(manifest_path: Path, images: Path, out: Path, max_seconds: float) ->
             if int(data["n_patches"]) == 0:
                 skipped.append(record.artwork_id)
                 continue
-            rows.append((record, data["pooled"], data["global_colour"], int(data["n_patches"])))
+            arrays = (data["pooled"], data["global_colour"], data["trivial"])
+            rows.append((record, *arrays, int(data["n_patches"])))
     if pending:
         return pending
     np.savez(
@@ -100,8 +114,10 @@ def extract(manifest_path: Path, images: Path, out: Path, max_seconds: float) ->
         artist_key=np.array([r.artist_key for r, *_ in rows]),
         institution=np.array([r.institution for r, *_ in rows]),
         n_patches=np.array([n for *_, n in rows]),
-        pooled=np.stack([p for _, p, _, _ in rows]),
-        global_colour=np.stack([g for _, _, g, _ in rows]),
+        pooled=np.stack([row[1] for row in rows]),
+        global_colour=np.stack([row[2] for row in rows]),
+        trivial=np.stack([row[3] for row in rows]),
+        trivial_names=np.array(TRIVIAL_NAMES),
         pooled_names=np.array(POOLED_FEATURE_NAMES),
         global_colour_names=np.array(GLOBAL_COLOUR_NAMES),
         manifest_hash=np.array(manifest.content_hash()),
