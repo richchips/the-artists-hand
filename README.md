@@ -12,9 +12,10 @@ Our first planned case study is the disputed attribution of Vermeer's *The Glass
 ## Project status
 Milestone M1 is implemented: three museum adapters, a pilot corpus of 106 paintings by the comparison painters (no Vermeer works), a prespecified handcrafted feature set and a painting-level evaluation.
 
-Results so far, both on painters other than Vermeer:
+Results so far, all on painters other than Vermeer:
 - [M1 baseline](experiments/m1-baseline/README.md): weak signal above chance, not shown to exceed a colour baseline.
 - [Cross-museum follow-up](experiments/m2-cross-museum-followup/README.md): the signal mostly does not survive a change of museum, and image format alone predicts the museum well. On this evidence the feasibility gate would not pass.
+- [Photographic controls](experiments/m2-photographic-controls/README.md): two attempts to remove format differences did not clearly work; one variant transferred better between museums and is recorded as a hypothesis to test on new paintings.
 
 No validated model, attribution findings or working application are claimed.
 

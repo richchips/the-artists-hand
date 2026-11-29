@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 
 import numpy as np
 from PIL import Image
@@ -19,17 +20,28 @@ Image.MAX_IMAGE_PIXELS = 400_000_000
 
 
 def to_working_scale(
-    image: Image.Image, native_px_per_mm: float, target: float = WORKING_SCALE_PX_PER_MM
+    image: Image.Image,
+    native_px_per_mm: float,
+    target: float = WORKING_SCALE_PX_PER_MM,
+    reencode_quality: int | None = None,
 ) -> np.ndarray:
     """Return an 8-bit RGB array at ``target`` px/mm with the margin removed.
 
-    Raises ScaleError if the image is coarser than the target.
+    With ``reencode_quality`` the resampled image is passed through one JPEG
+    encode and decode at that quality, so that every image shares an identical
+    final codec stage (decision 0005). Raises ScaleError if the image is
+    coarser than the target.
     """
     factor = downsample_factor(native_px_per_mm, target)
     rgb = image.convert("RGB")
     size = (max(1, round(rgb.width * factor)), max(1, round(rgb.height * factor)))
     if size != rgb.size:
         rgb = rgb.resize(size, Image.Resampling.LANCZOS)
+    if reencode_quality is not None:
+        buffer = io.BytesIO()
+        rgb.save(buffer, format="JPEG", quality=reencode_quality, subsampling=0)
+        buffer.seek(0)
+        rgb = Image.open(buffer).convert("RGB")
     array = np.asarray(rgb, dtype=np.uint8)
     margin_y = round(array.shape[0] * MARGIN_FRACTION)
     margin_x = round(array.shape[1] * MARGIN_FRACTION)
@@ -59,8 +71,10 @@ def patch_origins(
     return origins
 
 
-def cut_patches(array: np.ndarray, artwork_id: str) -> list[np.ndarray]:
+def cut_patches(
+    array: np.ndarray, artwork_id: str, size: int = PATCH_SIZE_PX
+) -> list[np.ndarray]:
     return [
-        array[y : y + PATCH_SIZE_PX, x : x + PATCH_SIZE_PX]
-        for y, x in patch_origins(array.shape[0], array.shape[1], artwork_id)
+        array[y : y + size, x : x + size]
+        for y, x in patch_origins(array.shape[0], array.shape[1], artwork_id, size=size)
     ]

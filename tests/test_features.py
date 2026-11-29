@@ -121,3 +121,14 @@ def test_patch_cap_is_reproducible_and_depends_only_on_artwork_id():
 
 def test_image_smaller_than_a_patch_yields_none():
     assert p.patch_origins(100, 500, "x") == []
+
+
+def test_harmonised_path_changes_scale_and_reencodes():
+    rng = np.random.default_rng(3)
+    image = Image.fromarray(rng.integers(0, 256, (800, 800, 3), dtype=np.uint8))
+    plain = p.to_working_scale(image, native_px_per_mm=4.0, target=2.0)
+    coded = p.to_working_scale(image, native_px_per_mm=4.0, target=2.0, reencode_quality=85)
+    assert plain.shape == coded.shape == (400 - 24, 400 - 24, 3)
+    assert not np.array_equal(plain, coded)
+    assert np.array_equal(coded, p.to_working_scale(image, 4.0, 2.0, 85))
+    assert len(p.cut_patches(coded, "x", size=64)) == 25
