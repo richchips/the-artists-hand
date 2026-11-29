@@ -8,7 +8,6 @@ import numpy as np
 from joblib import Parallel, delayed
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import balanced_accuracy_score, f1_score
-from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -41,8 +40,38 @@ def check_sufficient(labels: np.ndarray, groups: np.ndarray, folds: int) -> None
         independent = len(np.unique(groups[labels == name]))
         if independent < folds:
             raise InsufficientDataError(
-                f"class {name!r} has {independent} independent paintings, fewer than {folds} folds"
+                f"class {str(name)!r} has {independent} independent paintings, "
+                f"fewer than {folds} folds"
             )
+
+
+def stratified_group_folds(
+    y: np.ndarray, groups: np.ndarray, n_splits: int, seed: int
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Exactly stratified grouped folds, as (train, test) index pairs.
+
+    Each class's groups are shuffled and dealt round-robin, so every fold holds
+    either floor(n/k) or ceil(n/k) groups of a class with n groups. scikit-learn's
+    StratifiedGroupKFold only approximates this and can leave a fold with no
+    member of a small class (see the amendment in decision 0003).
+    """
+    rng = np.random.default_rng(seed)
+    unique_groups, first, inverse = np.unique(groups, return_index=True, return_inverse=True)
+    group_label = y[first]
+    if np.any(y != group_label[inverse]):
+        raise ValueError("every group must carry a single label")
+    group_fold = np.empty(len(unique_groups), dtype=int)
+    sizes = np.zeros(n_splits, dtype=int)
+    for label in np.unique(group_label):
+        members = rng.permutation(np.flatnonzero(group_label == label))
+        order = sorted(range(n_splits), key=lambda fold: (sizes[fold], rng.random()))
+        for position, member in enumerate(members):
+            fold = order[position % n_splits]
+            group_fold[member] = fold
+            sizes[fold] += 1
+    row_fold = group_fold[inverse]
+    rows = np.arange(len(y))
+    return [(rows[row_fold != fold], rows[row_fold == fold]) for fold in range(n_splits)]
 
 
 def _assert_disjoint(groups: np.ndarray, train: np.ndarray, test: np.ndarray) -> None:
@@ -54,8 +83,7 @@ def _assert_disjoint(groups: np.ndarray, train: np.ndarray, test: np.ndarray) ->
 def choose_c(x, y, groups, grid, folds: int, seed: int) -> float:
     """Pick C by inner grouped CV on balanced accuracy; ties go to the stronger penalty."""
     check_sufficient(y, groups, folds)
-    splitter = StratifiedGroupKFold(n_splits=folds, shuffle=True, random_state=seed)
-    splits = list(splitter.split(x, y, groups))
+    splits = stratified_group_folds(y, groups, folds, seed)
     best_c, best_score = None, -np.inf
     for c in sorted(grid):
         predicted = np.empty(len(y), dtype=y.dtype)
@@ -78,11 +106,10 @@ class NestedResult:
 def nested_predict(x, y, groups, *, grid, outer: int, inner: int, seed: int) -> NestedResult:
     """Out-of-fold predictions. Every fitted quantity comes from training paintings only."""
     check_sufficient(y, groups, outer)
-    splitter = StratifiedGroupKFold(n_splits=outer, shuffle=True, random_state=seed)
     predictions = np.empty(len(y), dtype=y.dtype)
     fold = np.full(len(y), -1)
     chosen = []
-    for index, (train, test) in enumerate(splitter.split(x, y, groups)):
+    for index, (train, test) in enumerate(stratified_group_folds(y, groups, outer, seed)):
         _assert_disjoint(groups, train, test)
         c = choose_c(x[train], y[train], groups[train], grid, inner, seed * 1000 + index)
         predictions[test] = make_model(c).fit(x[train], y[train]).predict(x[test])

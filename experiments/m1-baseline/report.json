@@ -1,0 +1,396 @@
+{
+ "experiment": "m1-baseline",
+ "provenance": {
+  "git_commit": "68ae5ad12d86ca46669880a8744986b1c8ffef72",
+  "git_worktree_clean": true,
+  "manifest_hash": "7947b425d5294e9476fcf63b2520efcae0016761869a05e2c076f47ae4ef90e4",
+  "dataset_version": "pilot-v1",
+  "features_sha256": "49a0a51297c13346db8f3ad05772fe76bb5cd73c7c10c195988addd249c85e50",
+  "python": "3.10.12",
+  "packages": {
+   "numpy": "2.2.6",
+   "scipy": "1.15.3",
+   "scikit-learn": "1.7.2",
+   "scikit-image": "0.25.2",
+   "pillow": "12.3.0"
+  }
+ },
+ "config": {
+  "experiment": "m1-baseline",
+  "decision_record": "docs/decisions/0003-prespecified-features-and-evaluation.md",
+  "min_paintings_per_class": 5,
+  "outer_folds": 5,
+  "inner_folds": 4,
+  "c_grid": [
+   0.01,
+   0.1,
+   1.0,
+   10.0
+  ],
+  "primary_seed": 0,
+  "repeat_seeds": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "bootstrap_resamples": 2000,
+  "bootstrap_seed": 0,
+  "permutations": 200,
+  "permutation_seed": 0,
+  "train_institution": "Rijksmuseum, Amsterdam",
+  "test_institution": "National Gallery of Art, Washington"
+ },
+ "corpus": {
+  "paintings_with_features": 85,
+  "skipped_too_few_patches": [
+   "rijks-SK-A-4800"
+  ],
+  "paintings_by_artist_and_institution": {
+   "de-hooch": {
+    "National Gallery of Art, Washington": 4,
+    "Rijksmuseum, Amsterdam": 5
+   },
+   "dou": {
+    "National Gallery of Art, Washington": 2,
+    "Rijksmuseum, Amsterdam": 7
+   },
+   "fabritius": {
+    "Rijksmuseum, Amsterdam": 1
+   },
+   "maes": {
+    "National Gallery of Art, Washington": 1,
+    "Rijksmuseum, Amsterdam": 10
+   },
+   "metsu": {
+    "National Gallery of Art, Washington": 1,
+    "Rijksmuseum, Amsterdam": 4
+   },
+   "netscher": {
+    "National Gallery of Art, Washington": 1,
+    "Rijksmuseum, Amsterdam": 13
+   },
+   "steen": {
+    "National Gallery of Art, Washington": 1,
+    "Rijksmuseum, Amsterdam": 17
+   },
+   "ter-borch": {
+    "National Gallery of Art, Washington": 3,
+    "Rijksmuseum, Amsterdam": 10
+   },
+   "van-mieris": {
+    "National Gallery of Art, Washington": 2,
+    "Rijksmuseum, Amsterdam": 3
+   }
+  },
+  "patches_per_painting": {
+   "min": 12,
+   "median": 32.0,
+   "max": 32
+  }
+ },
+ "analyses": {
+  "artist_all_features": {
+   "n_paintings": 84,
+   "n_independent_groups": 84,
+   "classes": {
+    "de-hooch": 9,
+    "dou": 9,
+    "maes": 11,
+    "metsu": 5,
+    "netscher": 14,
+    "steen": 18,
+    "ter-borch": 13,
+    "van-mieris": 5
+   },
+   "classes_dropped_too_few_paintings": {
+    "fabritius": 1
+   },
+   "status": "insufficient_data",
+   "reason": "class np.str_('metsu') has 3 independent paintings, fewer than 4 folds"
+  },
+  "artist_global_colour_baseline": {
+   "n_paintings": 84,
+   "n_independent_groups": 84,
+   "classes": {
+    "de-hooch": 9,
+    "dou": 9,
+    "maes": 11,
+    "metsu": 5,
+    "netscher": 14,
+    "steen": 18,
+    "ter-borch": 13,
+    "van-mieris": 5
+   },
+   "classes_dropped_too_few_paintings": {
+    "fabritius": 1
+   },
+   "status": "insufficient_data",
+   "reason": "class np.str_('metsu') has 3 independent paintings, fewer than 4 folds"
+  },
+  "artist_texture_only": {
+   "n_paintings": 84,
+   "n_independent_groups": 84,
+   "classes": {
+    "de-hooch": 9,
+    "dou": 9,
+    "maes": 11,
+    "metsu": 5,
+    "netscher": 14,
+    "steen": 18,
+    "ter-borch": 13,
+    "van-mieris": 5
+   },
+   "classes_dropped_too_few_paintings": {
+    "fabritius": 1
+   },
+   "status": "insufficient_data",
+   "reason": "class np.str_('metsu') has 3 independent paintings, fewer than 4 folds"
+  },
+  "artist_colour_only": {
+   "n_paintings": 84,
+   "n_independent_groups": 84,
+   "classes": {
+    "de-hooch": 9,
+    "dou": 9,
+    "maes": 11,
+    "metsu": 5,
+    "netscher": 14,
+    "steen": 18,
+    "ter-borch": 13,
+    "van-mieris": 5
+   },
+   "classes_dropped_too_few_paintings": {
+    "fabritius": 1
+   },
+   "status": "insufficient_data",
+   "reason": "class np.str_('metsu') has 3 independent paintings, fewer than 4 folds"
+  },
+  "institution_from_all_features": {
+   "n_paintings": 85,
+   "n_independent_groups": 85,
+   "classes": {
+    "National Gallery of Art, Washington": 15,
+    "Rijksmuseum, Amsterdam": 70
+   },
+   "classes_dropped_too_few_paintings": {},
+   "status": "computed",
+   "chance_balanced_accuracy": 0.5,
+   "primary": {
+    "seed": 0,
+    "balanced_accuracy": 0.6928571428571428,
+    "macro_f1": 0.6506165590135056,
+    "interval_95": {
+     "balanced_accuracy": [
+      0.5571428571428572,
+      0.8167261904761901
+     ],
+     "macro_f1": [
+      0.5354796066069697,
+      0.7555850475558505
+     ]
+    },
+    "per_class_recall": {
+     "National Gallery of Art, Washington": 0.6,
+     "Rijksmuseum, Amsterdam": 0.7857142857142857
+    },
+    "confusion_matrix": {
+     "labels": [
+      "National Gallery of Art, Washington",
+      "Rijksmuseum, Amsterdam"
+     ],
+     "rows_true_columns_predicted": [
+      [
+       9,
+       6
+      ],
+      [
+       15,
+       55
+      ]
+     ]
+    },
+    "chosen_c_per_fold": [
+     10.0,
+     10.0,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "fold_of_each_painting": {
+     "nga-1937.1.56": 0,
+     "nga-1937.1.57": 1,
+     "nga-1937.1.58": 2,
+     "nga-1937.1.63": 3,
+     "nga-1942.9.33": 4,
+     "nga-1942.9.34": 0,
+     "nga-1960.6.8": 1,
+     "nga-2014.136.32": 3,
+     "nga-2014.136.31": 2,
+     "nga-2016.118.1": 3,
+     "nga-2014.136.47": 2,
+     "nga-2014.136.45": 4,
+     "nga-2014.136.48": 0,
+     "nga-2016.22.6": 4,
+     "nga-2016.10.1": 1,
+     "rijks-SK-A-1259": 0,
+     "rijks-SK-A-1591": 1,
+     "rijks-SK-A-1645": 2,
+     "rijks-SK-A-1646": 4,
+     "rijks-SK-A-1692": 3,
+     "rijks-SK-A-1693": 0,
+     "rijks-SK-A-1785": 3,
+     "rijks-SK-A-1786": 1,
+     "rijks-SK-A-182": 2,
+     "rijks-SK-A-2417": 4,
+     "rijks-SK-A-2418": 0,
+     "rijks-SK-A-246": 4,
+     "rijks-SK-A-250": 3,
+     "rijks-SK-A-2572": 1,
+     "rijks-SK-A-262": 2,
+     "rijks-SK-A-2627": 2,
+     "rijks-SK-A-2666": 0,
+     "rijks-SK-A-2668": 1,
+     "rijks-SK-A-292": 3,
+     "rijks-SK-A-3254": 4,
+     "rijks-SK-A-3331": 2,
+     "rijks-SK-A-3509": 0,
+     "rijks-SK-A-383": 1,
+     "rijks-SK-A-384": 4,
+     "rijks-SK-A-3842": 3,
+     "rijks-SK-A-385": 2,
+     "rijks-SK-A-386": 4,
+     "rijks-SK-A-387": 0,
+     "rijks-SK-A-388": 3,
+     "rijks-SK-A-389": 1,
+     "rijks-SK-A-390": 2,
+     "rijks-SK-A-3977": 0,
+     "rijks-SK-A-3978": 3,
+     "rijks-SK-A-402": 4,
+     "rijks-SK-A-403": 1,
+     "rijks-SK-A-4038": 2,
+     "rijks-SK-A-4039": 0,
+     "rijks-SK-A-404": 1,
+     "rijks-SK-A-4047": 3,
+     "rijks-SK-A-4052": 4,
+     "rijks-SK-A-4881": 1,
+     "rijks-SK-A-4888": 2,
+     "rijks-SK-A-4889": 0,
+     "rijks-SK-A-4981": 3,
+     "rijks-SK-A-672": 4,
+     "rijks-SK-A-686": 1,
+     "rijks-SK-A-707": 2,
+     "rijks-SK-A-718": 4,
+     "rijks-SK-A-729": 0,
+     "rijks-SK-A-86": 3,
+     "rijks-SK-A-87": 1,
+     "rijks-SK-A-88": 2,
+     "rijks-SK-C-1191": 4,
+     "rijks-SK-C-127": 0,
+     "rijks-SK-C-128": 3,
+     "rijks-SK-C-147": 1,
+     "rijks-SK-C-149": 2,
+     "rijks-SK-C-150": 4,
+     "rijks-SK-C-1611": 0,
+     "rijks-SK-C-176": 3,
+     "rijks-SK-C-177": 0,
+     "rijks-SK-C-182": 1,
+     "rijks-SK-C-184": 2,
+     "rijks-SK-C-194": 4,
+     "rijks-SK-C-195": 3,
+     "rijks-SK-C-230": 0,
+     "rijks-SK-C-231": 1,
+     "rijks-SK-C-232": 2,
+     "rijks-SK-C-233": 3,
+     "rijks-SK-C-560": 4
+    }
+   },
+   "repeats": [
+    {
+     "seed": 1,
+     "balanced_accuracy": 0.6880952380952381,
+     "macro_f1": 0.6691176470588236
+    },
+    {
+     "seed": 2,
+     "balanced_accuracy": 0.6261904761904762,
+     "macro_f1": 0.6027230237756553
+    },
+    {
+     "seed": 3,
+     "balanced_accuracy": 0.5738095238095238,
+     "macro_f1": 0.5675735456757355
+    },
+    {
+     "seed": 4,
+     "balanced_accuracy": 0.6595238095238095,
+     "macro_f1": 0.6271929824561404
+    }
+   ],
+   "balanced_accuracy_over_seeds": {
+    "mean": 0.6480952380952381,
+    "min": 0.5738095238095238,
+    "max": 0.6928571428571428
+   }
+  },
+  "artist_within_rijksmuseum": {
+   "n_paintings": 62,
+   "n_independent_groups": 62,
+   "classes": {
+    "de-hooch": 5,
+    "dou": 7,
+    "maes": 10,
+    "netscher": 13,
+    "steen": 17,
+    "ter-borch": 10
+   },
+   "classes_dropped_too_few_paintings": {
+    "fabritius": 1,
+    "metsu": 4,
+    "van-mieris": 3
+   },
+   "status": "insufficient_data",
+   "reason": "class np.str_('de-hooch') has 3 independent paintings, fewer than 4 folds"
+  },
+  "cross_institution": {
+   "train_institution": "Rijksmuseum, Amsterdam",
+   "test_institution": "National Gallery of Art, Washington",
+   "train_classes": {
+    "de-hooch": 5,
+    "dou": 7,
+    "maes": 10,
+    "netscher": 13,
+    "steen": 17,
+    "ter-borch": 10
+   },
+   "train_classes_dropped": {
+    "fabritius": 1,
+    "metsu": 4,
+    "van-mieris": 3
+   },
+   "test_classes": {
+    "de-hooch": 4,
+    "dou": 2,
+    "maes": 1,
+    "netscher": 1,
+    "steen": 1,
+    "ter-borch": 3
+   },
+   "n_test_paintings": 12,
+   "status": "computed",
+   "chosen_c": 0.01,
+   "chance_balanced_accuracy": 0.16666666666666666,
+   "n_correct": 8,
+   "accuracy": 0.6666666666666666,
+   "note": "Too few test paintings for an interval-based claim. Balanced accuracy is over the classes present in the test set.",
+   "balanced_accuracy": 0.625,
+   "macro_f1": 0.5190476190476191
+  }
+ },
+ "caveats": [
+  "Research output, not an attribution or authentication result.",
+  "Classes are small; read the intervals, not the point estimates.",
+  "Source institutions differ in image processing and compression.",
+  "Features describe texture at 1 to 4 mm and colour, not individual brush marks."
+ ]
+}

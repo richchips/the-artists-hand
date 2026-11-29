@@ -101,3 +101,29 @@ def test_bootstrap_interval_brackets_the_estimate():
 def test_scaler_is_inside_the_pipeline():
     model = n.make_model(1.0)
     assert [name for name, _ in model.steps] == ["standardscaler", "logisticregression"]
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_folds_are_exactly_stratified_even_for_the_smallest_class(seed):
+    y = np.array(["a"] * 5 + ["b"] * 18 + ["c"] * 9)
+    g = np.array([f"p{i}" for i in range(len(y))])
+    folds = n.stratified_group_folds(y, g, 5, seed)
+    seen = np.concatenate([test for _, test in folds])
+    assert sorted(seen.tolist()) == list(range(len(y)))
+    for train, test in folds:
+        assert not set(g[train]) & set(g[test])
+        assert (y[test] == "a").sum() == 1 and (y[train] == "a").sum() == 4
+        assert (y[test] == "b").sum() in (3, 4) and (y[test] == "c").sum() in (1, 2)
+        assert 6 <= len(test) <= 7
+
+
+def test_minimum_class_size_supports_the_prespecified_design():
+    """Five paintings per class is enough for 5 outer and 4 inner folds."""
+    x, y, g = blobs(per_class=5, classes=3)
+    run = n.nested_predict(x, y, g, grid=GRID, outer=5, inner=4, seed=0)
+    assert set(run.fold) == {0, 1, 2, 3, 4}
+
+
+def test_a_group_with_two_labels_is_rejected():
+    with pytest.raises(ValueError, match="single label"):
+        n.stratified_group_folds(np.array(["a", "b"]), np.array(["p", "p"]), 2, 0)
