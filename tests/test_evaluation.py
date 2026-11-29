@@ -176,3 +176,40 @@ def test_leave_one_institution_out_reports_insufficient_training_data():
     result = leave_one_institution_out(x[few], y[few], institutions[few], g[few], CONFIG)
     held = result["by_held_out_institution"]
     assert held["museum-0"]["status"] == "insufficient_data"
+
+
+def test_residualise_removes_linear_dependence_and_drops_covariates():
+    rng = np.random.default_rng(0)
+    z = rng.normal(size=(60, 2))
+    signal = rng.normal(size=(60, 3))
+    features = signal + z @ np.array([[2.0, -1.0, 0.5], [0.0, 3.0, 1.0]]) + 7.0
+    step = n.Residualise(2).fit(np.hstack([features, z]))
+    out = step.transform(np.hstack([features, z]))
+    assert out.shape == (60, 3)
+    assert np.abs(np.corrcoef(np.hstack([out, z]).T)[:3, 3:]).max() < 1e-8
+    assert np.abs(out.mean(axis=0)).max() < 1e-8
+
+
+def test_residualise_is_fitted_on_training_rows_only():
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=(40, 4))
+    step = n.Residualise(1).fit(x[:20])
+    before = step.coef_.copy()
+    step.transform(x[20:])
+    assert np.array_equal(before, step.coef_)
+
+
+def test_residualised_model_defeats_a_label_carried_only_by_a_covariate():
+    """Labels predictable from the covariate alone: plain model wins, residualised does not."""
+    rng = np.random.default_rng(2)
+    y = np.repeat(np.array(["a", "b", "c"]), 16)
+    g = np.array([f"p{i}" for i in range(len(y))])
+    covariate = (np.repeat(np.arange(3.0), 16) * 4 + rng.normal(size=len(y)))[:, None]
+    features = covariate @ rng.normal(size=(1, 6)) + rng.normal(size=(len(y), 6)) * 0.3
+    x = np.hstack([features, covariate])
+    plain = n.nested_predict(features, y, g, grid=GRID, outer=4, inner=3, seed=0)
+    controlled = n.nested_predict(
+        x, y, g, grid=GRID, outer=4, inner=3, seed=0, factory=n.residualised_model(1)
+    )
+    assert n.scores(y, plain.predictions)["balanced_accuracy"] > 0.8
+    assert n.scores(y, controlled.predictions)["balanced_accuracy"] < 0.6

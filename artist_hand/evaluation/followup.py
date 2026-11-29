@@ -36,7 +36,9 @@ def _counts(values) -> dict[str, int]:
     return {str(k): int(v) for k, v in sorted(Counter(np.asarray(values).tolist()).items())}
 
 
-def leave_one_institution_out(x, artists, institutions, groups, config) -> dict:
+def leave_one_institution_out(
+    x, artists, institutions, groups, config, factory=make_model
+) -> dict:
     """Predict each institution's paintings from a model trained on the others."""
     held_out: dict[str, dict] = {}
     truth, predicted = [], []
@@ -59,8 +61,8 @@ def leave_one_institution_out(x, artists, institutions, groups, config) -> dict:
         if set(groups[train]) & set(groups[test]):
             raise AssertionError("group leakage between institutions")
         grid, inner, seed = config["c_grid"], config["inner_folds"], config["primary_seed"]
-        c = choose_c(x_train, y_train, g_train, grid, inner, seed)
-        guess = make_model(c).fit(x_train, y_train).predict(x[test])
+        c = choose_c(x_train, y_train, g_train, grid, inner, seed, factory)
+        guess = factory(c).fit(x_train, y_train).predict(x[test])
         entry.update(
             status="computed",
             chosen_c=c,

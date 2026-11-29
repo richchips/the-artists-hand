@@ -54,7 +54,17 @@ def _columns(names: list[str], family: tuple[str, ...]) -> list[int]:
 
 
 def classification_task(
-    x, labels, groups, ids, config, *, permute: bool, n_jobs: int, cache=None, deadline=None
+    x,
+    labels,
+    groups,
+    ids,
+    config,
+    *,
+    permute: bool,
+    n_jobs: int,
+    cache=None,
+    deadline=None,
+    factory=make_model,
 ) -> dict:
     """One prespecified analysis: class filter, nested CV, intervals, optional permutation."""
     mask, dropped = filter_classes(labels, config["min_paintings_per_class"])
@@ -66,6 +76,10 @@ def classification_task(
         "classes_dropped_too_few_paintings": dropped,
     }
     settings = dict(grid=config["c_grid"], outer=config["outer_folds"], inner=config["inner_folds"])
+    if permute and factory is not make_model:
+        raise NotImplementedError("permutation tests use the default model")
+    if factory is not make_model:
+        settings["factory"] = factory
     try:
         primary = nested_predict(x, y, groups, seed=config["primary_seed"], **settings)
     except InsufficientDataError as error:

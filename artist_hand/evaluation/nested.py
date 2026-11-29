@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 from joblib import Parallel, delayed
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import balanced_accuracy_score, f1_score
 from sklearn.pipeline import make_pipeline
@@ -26,6 +27,44 @@ def make_model(c: float):
         StandardScaler(),
         LogisticRegression(C=c, class_weight="balanced", max_iter=5000),
     )
+
+
+class Residualise(BaseEstimator, TransformerMixin):
+    """Remove what the last ``n_covariates`` columns linearly explain in the others.
+
+    Fitted on training rows only (it is a pipeline step); the covariate columns
+    are dropped from the output (decision 0005).
+    """
+
+    def __init__(self, n_covariates: int) -> None:
+        self.n_covariates = n_covariates
+
+    def _split(self, x):
+        k = self.n_covariates
+        design = np.column_stack([np.ones(len(x)), x[:, -k:]])
+        return x[:, :-k], design
+
+    def fit(self, x, y=None):
+        features, design = self._split(np.asarray(x, dtype=float))
+        self.coef_, *_ = np.linalg.lstsq(design, features, rcond=None)
+        return self
+
+    def transform(self, x):
+        features, design = self._split(np.asarray(x, dtype=float))
+        return features - design @ self.coef_
+
+
+def residualised_model(n_covariates: int):
+    """Model factory whose input carries ``n_covariates`` trailing covariate columns."""
+
+    def factory(c: float):
+        return make_pipeline(
+            Residualise(n_covariates),
+            StandardScaler(),
+            LogisticRegression(C=c, class_weight="balanced", max_iter=5000),
+        )
+
+    return factory
 
 
 def filter_classes(labels: np.ndarray, minimum: int) -> tuple[np.ndarray, dict[str, int]]:
@@ -84,7 +123,7 @@ def _assert_disjoint(groups: np.ndarray, train: np.ndarray, test: np.ndarray) ->
         raise AssertionError(f"group leakage across folds: {sorted(shared)[:3]}")
 
 
-def choose_c(x, y, groups, grid, folds: int, seed: int) -> float:
+def choose_c(x, y, groups, grid, folds: int, seed: int, factory=make_model) -> float:
     """Pick C by inner grouped CV on balanced accuracy; ties go to the stronger penalty."""
     check_sufficient(y, groups, folds)
     splits = stratified_group_folds(y, groups, folds, seed)
@@ -93,7 +132,7 @@ def choose_c(x, y, groups, grid, folds: int, seed: int) -> float:
         predicted = np.empty(len(y), dtype=y.dtype)
         for train, test in splits:
             _assert_disjoint(groups, train, test)
-            predicted[test] = make_model(c).fit(x[train], y[train]).predict(x[test])
+            predicted[test] = factory(c).fit(x[train], y[train]).predict(x[test])
         score = balanced_accuracy_score(y, predicted)
         if score > best_score + 1e-12:
             best_c, best_score = c, score
@@ -107,7 +146,9 @@ class NestedResult:
     chosen_c: list[float]
 
 
-def nested_predict(x, y, groups, *, grid, outer: int, inner: int, seed: int) -> NestedResult:
+def nested_predict(
+    x, y, groups, *, grid, outer: int, inner: int, seed: int, factory=make_model
+) -> NestedResult:
     """Out-of-fold predictions. Every fitted quantity comes from training paintings only."""
     check_sufficient(y, groups, outer)
     predictions = np.empty(len(y), dtype=y.dtype)
@@ -115,8 +156,8 @@ def nested_predict(x, y, groups, *, grid, outer: int, inner: int, seed: int) -> 
     chosen = []
     for index, (train, test) in enumerate(stratified_group_folds(y, groups, outer, seed)):
         _assert_disjoint(groups, train, test)
-        c = choose_c(x[train], y[train], groups[train], grid, inner, seed * 1000 + index)
-        predictions[test] = make_model(c).fit(x[train], y[train]).predict(x[test])
+        c = choose_c(x[train], y[train], groups[train], grid, inner, seed * 1000 + index, factory)
+        predictions[test] = factory(c).fit(x[train], y[train]).predict(x[test])
         fold[test] = index
         chosen.append(c)
     return NestedResult(predictions, fold, chosen)
