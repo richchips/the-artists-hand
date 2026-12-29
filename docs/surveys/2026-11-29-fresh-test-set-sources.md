@@ -59,3 +59,19 @@ After this survey the sources were checked properly, still without fetching any 
 Total eligible now: **16 paintings from two museums**, against the roughly 35 to 40 estimated above. Decision 0006 sets the minimum for the one-off test at 40 from three museums, so the test is not run.
 
 What would close the gap: Getty access (up to 13), Chicago images by another route (5), and above all the Mauritshuis or Munich holdings.
+
+## Second pass, same day: museums left unchecked above
+Still metadata only.
+
+| Museum | Finding |
+| --- | --- |
+| Gemäldegalerie, Berlin | Object records are readable through the Staatliche Museen's museum-digital instance (`smb.museum-digital.de/json/...`), with makers, picture size and image rights. That instance holds **21** paintings with a plain attribution to one of the nine painters (8 ter Borch, 4 Steen, 4 Dou, 3 Netscher, 1 de Hooch, 1 Maes). **Every image is licensed CC BY-NC-SA**: non-commercial, share-alike. Image sizes were not read. |
+| Nationalmuseum, Stockholm | 13 paintings on Wikidata, 11 with public-domain image files on Wikimedia Commons credited to the museum's collection site (about 2400 to 5200 px wide). The museum's own data service could not be reached, so attribution and dimensions cannot yet be taken from the institution, as project rules require. |
+| Amsterdam Museum | Not a fresh source: 25 of its 39 paintings on Wikidata carry Rijksmuseum inventory numbers (long-term loans), so most are already in the pilot corpus. |
+| Museum Boijmans Van Beuningen | No data service found. Wikidata's list for it is unreliable (it includes files from other museums). Images on Commons are mostly Google Art Project scans, not museum releases. |
+| Collectie Nederland (national aggregator) | One query succeeded and showed creator, provider, dimensions, rights and image links per record; every later query was refused as too many requests, even ten seconds apart. Worth one slow retry on another day: it may cover Boijmans, the Lakenhal, Dordrecht and others in one place. |
+
+### What this changes
+With Berlin, the fresh set would reach **37** paintings (21 Berlin, 12 Copenhagen, 4 Cleveland) and, if Stockholm's records can be read, about 48: enough for decision 0006's minimum of 40 from three museums, without waiting for the Mauritshuis or Munich.
+
+It turns on one policy question that this survey cannot answer: **may the project analyse images published under a non-commercial licence?** The images would be downloaded for analysis and not redistributed; only measurements and results would be published. DATA_POLICY.md currently speaks of "official open museum datasets" and does not say. The same answer would decide the National Gallery, London (50 paintings) and bears on the Mauritshuis.
