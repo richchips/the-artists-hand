@@ -152,6 +152,13 @@ def _reason(entry: dict, target: float, working: float) -> str | None:
     return None
 
 
+def eligible_candidates(data: dict) -> list[dict]:
+    """Metadata that passes the build checks before delivery of any image."""
+    working = data["working_scale_px_per_mm"]
+    target = working * data["working_scale_rule"]["server_oversampling"]
+    return [e for e in data["candidates"] if _reason(e, target, working) is None]
+
+
 def build(config: dict, survey_path: Path, images: Path, out: Path, max_seconds: float) -> int:
     """Fetch missing derivatives, then write the manifest. Returns images still missing."""
     data = json.loads(survey_path.read_text(encoding="utf-8"))
@@ -262,9 +269,9 @@ def main(argv: list[str] | None = None) -> int:
     folder = REPO_ROOT / "datasets" / config["dataset_version"]
     if args.command == "survey":
         result = survey(config, args.nga_tables, args.nga_revision, folder / "survey.json")
-        eligible = sum(1 for e in result["candidates"] if e["exclusion_reason"] is None)
+        eligible = len(eligible_candidates(result))
         print(
-            f"{len(result['candidates'])} candidates, {eligible} eligible, "
+            f"{len(result['candidates'])} candidates, {eligible} eligible before delivery, "
             f"working scale {result['working_scale_px_per_mm']} px/mm"
         )
         return 0

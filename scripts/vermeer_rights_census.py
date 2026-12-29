@@ -2,9 +2,9 @@
 
     python scripts/vermeer_rights_census.py --nga-tables DIR --nga-revision SHA
 
-Metadata only. No painting image is downloaded: sizes come from the
+Metadata survey. Pixel sizes come from the
 institutions' records or IIIF ``info.json``; for the Met, which publishes
-neither, from the first bytes of the file header. Only institutions with a
+neither, from a bounded prefix of the image file. Only institutions with a
 reachable data service appear; nothing is filled from memory or from
 third-party sources. Leads for the other holders are in leads_wikidata.csv.
 """
@@ -52,7 +52,7 @@ def smb_row(accession: str, url: str, today: str) -> dict:
     ]
     pattern = r"Bildmaß \(Höhe x Breite\): ([\d.]+) x ([\d.]+) cm"
     size = re.search(pattern, record["object_dimensions"])
-    rights = sorted({i.get("rights", "") for i in record.get("object_images", [])})
+    rights = sorted({i["rights"] for i in record.get("object_images", []) if i.get("rights")})
     row = dict.fromkeys(COLUMNS, "")
     row.update(
         title=record["object_name"],
@@ -67,9 +67,9 @@ def smb_row(accession: str, url: str, today: str) -> dict:
         dimension_basis="painted_surface" if size else "unknown",
         object_url=(record.get("object_links") or [{}])[0].get("link_text", url),
         licence="; ".join(rights),
-        iiif_available="no",
+        iiif_available="unknown",
         retrieved_on=today,
-        notes="image size not read (image not requested); licence is non-commercial",
+        notes="image size not read (image not requested)",
     )
     return row
 
@@ -99,7 +99,9 @@ def row_for(candidate, registry: ChallengeRegistry) -> dict:
         "width_mm": candidate.width_mm or "",
         "dimension_basis": candidate.dimension_basis.value,
         "object_url": candidate.object_url,
-        "best_open_image": candidate.iiif_base or candidate.image_url or "",
+        "best_open_image": (candidate.iiif_base or candidate.image_url or "")
+        if candidate.rights_statement and candidate.licence_url
+        else "",
         "licence": candidate.licence_url or "",
         "image_width_px": candidate.native_width_px or "",
         "image_height_px": candidate.native_height_px or "",
@@ -113,6 +115,16 @@ def row_for(candidate, registry: ChallengeRegistry) -> dict:
             + ([] if scale or not candidate.native_width_px else ["scale not trusted"])
         ),
     }
+
+
+def validate_rows(rows: list[dict], registry: ChallengeRegistry) -> None:
+    """Refuse an incomplete challenge census or duplicated museum records."""
+    keys = {(row["institution"], row["accession_id"]) for row in rows}
+    if len(keys) != len(rows):
+        raise ValueError("duplicate census record")
+    challenges = [row["accession_id"] for row in rows if row["role"] == "challenge"]
+    if ChallengeRegistry.from_accession_ids(challenges) != registry:
+        raise ValueError("challenge records do not match the registry")
 
 
 def main() -> None:
@@ -139,8 +151,9 @@ def main() -> None:
     rows = [row_for(candidate, registry) for candidate in found]
     rows += [smb_row(accession, url, today) for accession, url in SMB_RECORDS.items()]
     rows.sort(key=lambda row: (row["institution"], row["accession_id"]))
+    validate_rows(rows, registry)
     with (CASE / "rights_census.csv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=COLUMNS)
+        writer = csv.DictWriter(handle, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     print(f"{len(rows)} rows written")

@@ -72,6 +72,6 @@ Still metadata only.
 | Collectie Nederland (national aggregator) | One query succeeded and showed creator, provider, dimensions, rights and image links per record; every later query was refused as too many requests, even ten seconds apart. Worth one slow retry on another day: it may cover Boijmans, the Lakenhal, Dordrecht and others in one place. |
 
 ### What this changes
-With Berlin, the fresh set would reach **37** paintings (21 Berlin, 12 Copenhagen, 4 Cleveland) and, if Stockholm's records can be read, about 48: enough for decision 0006's minimum of 40 from three museums, without waiting for the Mauritshuis or Munich.
+The [tracker](../museums.md) still counts 16. Adding every Berlin lead would give 37, with Berlin alone supplying 21/37, above the permitted half. Including all eleven Stockholm leads could bring the upper bound to 48. Neither group has passed all checks. Verify the artist mix, institutional records, rights, dimensions, duplicates and delivered scale before counting any additions.
 
-It turns on one policy question that this survey cannot answer: **may the project analyse images published under a non-commercial licence?** The images would be downloaded for analysis and not redistributed; only measurements and results would be published. DATA_POLICY.md currently speaks of "official open museum datasets" and does not say. The same answer would decide the National Gallery, London (50 paintings) and bears on the Mauritshuis.
+Keep non-commercial material as metadata leads pending explicit review of the proposed use and the institution’s terms. No change to the open-image requirements of [decision 0006](../decisions/0006-fresh-test-protocol.md) is implied.

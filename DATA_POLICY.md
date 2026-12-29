@@ -7,7 +7,7 @@ Stable artwork ID, artist as catalogued, attribution status, role in the study (
 
 Also record, where the source states it:
 - **Photograph date and restoration state.** A painting photographed before and after treatment is two different measurements of one artwork. Keep both under the same artwork ID and say which is which.
-- **Whether dimensions refer to the painted surface, the support or the frame.** Scale is computed from the painted surface only.
+- **Whether dimensions refer to the painted surface, the support or the frame.** Prefer painted-surface dimensions. The pilot accepts documented unframed support dimensions as a proxy under [decision 0002](docs/decisions/0002-pilot-corpus-and-working-scale.md). Record the basis and exclude frames.
 
 The record is defined in `artist_hand/datasets/manifest.py`; `schemas/artwork_record.schema.json` is generated from it. Pixels per millimetre is derived, not entered by hand.
 
@@ -22,7 +22,7 @@ The record is defined in `artist_hand/datasets/manifest.py`; `schemas/artwork_re
 Other holders of accepted Vermeer paintings must be assessed individually in the rights census; several do not publish openly licensed high-resolution images.
 
 ## Rights census
-`case_studies/vermeer/rights_census.csv` lists every painting needed for the founding case with its best openly licensed image and resulting scale. It is completed and reviewed before any modelling, and it is the evidence for the "sample adequacy" row of the feasibility gate. Rows are filled from the institutions' own pages, with the retrieval date; do not fill them from memory.
+`case_studies/vermeer/rights_census.csv` is a partial inventory intended to cover every painting needed for the founding case with its best openly licensed image and resulting scale. Complete and review it before any Vermeer modelling, and it is the evidence for the "sample adequacy" row of the feasibility gate. Rows are filled from the institutions' own pages, with the retrieval date; do not fill them from memory.
 
 ## Display without redistribution
 Where an institution serves IIIF, the web viewer requests tiles from that institution directly. The project then stores only the manifest record and derived features.
