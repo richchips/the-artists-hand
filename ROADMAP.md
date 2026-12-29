@@ -1,11 +1,20 @@
 # Development roadmap
 
-All milestones are planned, not completed, unless marked.
+## Public milestones
+
+| Version | Scope | Status |
+| --- | --- | --- |
+| v0.1 | [Research foundation and participation](CHANGELOG.md) | In development |
+| v0.2 | [Independent validation](docs/decisions/0006-fresh-test-protocol.md) and a documented feasibility decision | Awaiting data and expert review |
+| v0.3 | Read-only gallery, comparator and experiment pages | Planned after the feasibility decision |
+| v0.4 | Exploratory feature atlas | Proposed, subject to validation |
+
+The research stages below govern which work can proceed. A no-go decision can still lead to a public viewer of the pilot evidence. It keeps the Vermeer case closed.
 
 ## M0: Foundation
 - Research protocol, data policy, build specification and repository governance. *(drafted)*
 - Manifest record schema, challenge lock and physical-scale utility with tests and CI. *(first code)*
-- Rights census for every accepted Vermeer and challenge work.
+- Complete the [partial rights census](case_studies/vermeer/README.md) for every accepted Vermeer and challenge work.
 - Shortlist of master-versus-studio analogue groups, with references, for art-historical review.
 
 ## M1: Real CPU vertical slice *(implemented; see experiments/m1-baseline)*
@@ -17,6 +26,7 @@ All milestones are planned, not completed, unless marked.
 
 ## M2: Feasibility gate *(preparatory run done; see experiments/m2-cross-museum-followup)*
 - Source-institution classifier, leave-one-institution-out, trivial baselines.
+- [Fresh museum survey](docs/museums.md) and independent transfer test once all minimums are met.
 - Analogue task on master-versus-studio groups.
 - Written go / no-go decision for the Vermeer case against the stop rules in the protocol. A no-go is reported and published.
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/richchips/the-artists-hand/discussions
+    about: Discuss methods, museum sources and first contributions.
+  - name: Private security report
+    url: https://github.com/richchips/the-artists-hand/security/advisories/new
+    about: Report a suspected vulnerability privately.

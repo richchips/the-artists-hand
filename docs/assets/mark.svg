@@ -1,0 +1,18 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 230" role="img" aria-labelledby="title desc">
+<title id="title">The Artist’s Hand</title>
+<desc id="desc">Every artist leaves a trace. Decorative engraved curves in bronze on deep green.</desc>
+<defs>
+ <path id="stroke" d="M660 250 C715 160 805 218 839 113 S932 -3 1120 27" fill="none" stroke="#e7bf85" stroke-width="2"/>
+ <g id="fan">
+ <use xlink:href="#stroke"/><use xlink:href="#stroke" transform="translate(6 5)"/><use xlink:href="#stroke" transform="translate(12 10)"/><use xlink:href="#stroke" transform="translate(18 15)"/>
+ </g>
+</defs>
+<rect width="1080" height="230" fill="#103d34"/>
+<g opacity=".84">
+ <use xlink:href="#fan" transform="translate(-100 -84)"/><use xlink:href="#fan" transform="translate(-76 -64)"/><use xlink:href="#fan" transform="translate(-52 -44)"/><use xlink:href="#fan" transform="translate(-28 -24)"/><use xlink:href="#fan" transform="translate(-4 -4)"/><use xlink:href="#fan" transform="translate(20 16)"/><use xlink:href="#fan" transform="translate(44 36)"/><use xlink:href="#fan" transform="translate(68 56)"/><use xlink:href="#fan" transform="translate(92 76)"/><use xlink:href="#fan" transform="translate(116 96)"/>
+</g>
+<rect x="46" y="40" width="64" height="3" fill="#e7bf85"/>
+<g font-family="Georgia,serif" fill="#fff7e7">
+<text x="42" y="120" font-size="68">The Artist’s Hand</text>
+<text x="46" y="177" font-size="30" font-style="italic" fill="#f0ce98">Every artist leaves a trace.</text>
+</g></svg>
