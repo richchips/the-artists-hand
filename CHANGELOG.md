@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased · v0.1 research foundation
+## 0.1.0 · Research foundation
 
 - Added an offline museum contribution tracker, dataset guide, experiment index and contribution forms.
 - Integrated the partial Vermeer rights inventory and expanded the museum source survey. Restricted leads remain outside the eligible count.

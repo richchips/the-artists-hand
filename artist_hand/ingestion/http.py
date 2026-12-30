@@ -9,7 +9,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
-USER_AGENT = "the-artists-hand/0.1.0.dev0 (+https://github.com/richchips/the-artists-hand)"
+USER_AGENT = "the-artists-hand/0.1.0 (+https://github.com/richchips/the-artists-hand)"
 
 
 class FetchError(RuntimeError):

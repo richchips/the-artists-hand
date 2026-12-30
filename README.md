@@ -47,7 +47,7 @@ After setup, the tracker and tests run offline. The tracker reads the committed 
 
 ## Where the research stands
 
-**v0.1 in development.** The Python research tools, five museum adapters and three experiment reports are available. The [roadmap](ROADMAP.md) puts independent validation before a gallery or comparator.
+**v0.1 research foundation.** The Python research tools, five museum adapters and three experiment reports are available. The [roadmap](ROADMAP.md) puts independent validation before a gallery or comparator.
 
 [The Vermeer question](case_studies/vermeer/README.md) remains locked. The pilot contains no Vermeer paintings. The [feasibility checks](RESEARCH_PROTOCOL.md) include testing whether a method can distinguish a master from a workshop. No authentication service or attribution verdict is available.
 

@@ -4,7 +4,7 @@
 
 | Version | Scope | Status |
 | --- | --- | --- |
-| v0.1 | [Research foundation and participation](CHANGELOG.md) | In development |
+| v0.1 | [Research foundation and participation](CHANGELOG.md) | Research foundation |
 | v0.2 | [Independent validation](docs/decisions/0006-fresh-test-protocol.md) and a documented feasibility decision | Awaiting data and expert review |
 | v0.3 | Read-only gallery, comparator and experiment pages | Planned after the feasibility decision |
 | v0.4 | Exploratory feature atlas | Proposed, subject to validation |
