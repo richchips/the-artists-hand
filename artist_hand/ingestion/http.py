@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
-USER_AGENT = "the-artists-hand/0.0.1 (+https://github.com/richchips/the-artists-hand)"
+USER_AGENT = "the-artists-hand/0.1.0 (+https://github.com/richchips/the-artists-hand)"
 
 
 class FetchError(RuntimeError):
@@ -48,6 +49,10 @@ class Fetcher:
                     final_host = urlparse(response.geturl()).hostname or ""
                     if final_host not in self.allowed_hosts:
                         raise FetchError(f"redirected outside the allow-list: {response.geturl()}")
+                    # A server may ignore a Range request for image metadata.
+                    requested = (headers or {}).get("Range", "")
+                    if match := re.fullmatch(r"bytes=0-(\d+)", requested):
+                        return response.read(int(match[1]) + 1)
                     return response.read()
             except urllib.error.HTTPError as error:
                 last_error = error

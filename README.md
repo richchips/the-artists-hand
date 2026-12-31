@@ -1,50 +1,60 @@
 # The Artist's Hand
 
-*Every artist leaves a trace.*
+![Every artist leaves a trace.](docs/assets/mark.svg)
 
-An open-source computational art attribution laboratory. Investigating artistic authorship through multi-scale visual fingerprinting, machine-learning and reproducible science.
+[![CI](https://github.com/richchips/the-artists-hand/actions/workflows/ci.yml/badge.svg)](https://github.com/richchips/the-artists-hand/actions/workflows/ci.yml)
+[![Python 3.10 and 3.12 tested in CI](https://img.shields.io/badge/Python-3.10%20%7C%203.12-214a40)](pyproject.toml)
+[![Apache 2.0](https://img.shields.io/badge/code-Apache%202.0-214a40)](LICENSE)
+[![CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-214a40)](LICENSE-DOCS.md)
 
-## Mission
-Explore whether artists leave statistically distinguishable patterns in their work, and whether these patterns generalise to previously unseen paintings. This is an experimental research platform, not an authentication service.
+**Can we recognise the painter when the photograph comes from a different museum?**
 
-Our first planned case study is the disputed attribution of Vermeer's *The Glass of Wine* and *The Love Letter*. We will develop and validate methods independently before examining these works.
+The Artist's Hand is an open computational art history project. We compare colour and texture across Dutch paintings, then test how much the results depend on the size of the painting and the way it was photographed.
 
-## Project status
-Milestone M1 is implemented: three museum adapters, a pilot corpus of 106 paintings by the comparison painters (no Vermeer works), a prespecified handcrafted feature set and a painting-level evaluation.
+[Read the experiments](experiments/README.md) · [Explore the datasets](datasets/README.md) · [Help find paintings](docs/museums.md) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/richchips/the-artists-hand/discussions)
 
-Results so far, all on painters other than Vermeer:
-- [M1 baseline](experiments/m1-baseline/README.md): weak signal above chance, not shown to exceed a colour baseline.
-- [Cross-museum follow-up](experiments/m2-cross-museum-followup/README.md): the signal mostly does not survive a change of museum, and image format alone predicts the museum well. On this evidence the feasibility gate would not pass.
-- [Photographic controls](experiments/m2-photographic-controls/README.md): two attempts to remove format differences did not clearly work; one variant transferred better between museums and is recorded as a hypothesis to test on new paintings.
+## What we found
 
-No validated model, attribution findings or working application are claimed.
+Four measurements alone identified the museum with **72.6% balanced accuracy** across 105 paintings from three museums, against 33.3% by chance. The measurements were height, width, image resolution and JPEG bytes per pixel. None describes the subject of a painting.
 
-The Vermeer case goes ahead only if a feasibility gate is passed (see the research protocol). If open data cannot support it, that will be reported as the result.
+| Can the model identify the painter? | Paintings | Balanced accuracy | 95% interval |
+| --- | ---: | ---: | ---: |
+| [Mixed museums, eight painters](experiments/m2-cross-museum-followup/README.md) | 104 | 32.2% | 23.7–41.1% |
+| [Museum held out](experiments/m2-cross-museum-followup/README.md) | 58 | 23.3% | 15.6–31.4% |
+| [Museum held out, standardised resolution and JPEG encoding](experiments/m2-photographic-controls/README.md) | 58 | 45.4% | 36.0–56.1% |
 
-## Documentation
-- [Build specification](BUILD_SPEC.md)
-- [Research protocol](RESEARCH_PROTOCOL.md)
-- [Data policy](DATA_POLICY.md)
-- [Roadmap](ROADMAP.md)
-- [Coding agent instructions](AGENTS.md)
-- [Contributing](CONTRIBUTING.md)
-- [Decision records](docs/decisions/)
-- [Case 001: The Vermeer Question](case_studies/vermeer/README.md)
+Balanced accuracy gives each painter equal weight. Chance is 12.5% for the mixed pool. The held-out comparisons have different candidate painters per museum, so 14.3% is only approximate. The last two rows reuse paintings. The apparent improvement is exploratory and needs an independent test.
 
-## Proposed application
-First, a static research viewer: Gallery, synchronised deep-zoom Comparator, experiment reports and Research & Evidence pages, generated from real computed results. Later, once the method is validated: Investigation Studio, Fingerprint Atlas, Experiment Laboratory and Casebook on a FastAPI backend. Python computational core; React/TypeScript web interface. Analysing user-uploaded images is deliberately out of scope for now.
+## Help us find the next 24 paintings
 
-## Development
+Our [museum tracker](docs/museums.md) lists **16 of at least 40** candidates. One more work each by Pieter de Hooch, Jan Steen and Gerard ter Borch, plus two by Frans van Mieris, would bring five painters to four works each. We also need a third new museum and no museum can supply more than half.
+
+[Suggest a museum record](https://github.com/richchips/the-artists-hand/issues/new?template=museum.yml) with its accession number, institutional link and retrieval date. Metadata only, please. No programming experience needed.
+
+## Try it locally
+
+With Git, Python 3.10 or 3.12 and [uv](https://docs.astral.sh/uv/), run these commands from a terminal.
+
+```sh
+git clone https://github.com/richchips/the-artists-hand.git
+cd the-artists-hand
+uv sync --locked --extra dev --python 3.12
+uv run --locked --extra dev python -m scripts.museum_tracker
+uv run --locked --extra dev python -m pytest -q
 ```
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-pytest
-```
 
-## Open science
-Publish dataset manifests, code, configurations, independent painting-level evaluation, limitations and negative results. We distinguish image similarity from evidence of authorship, and neither constitutes a certificate of authenticity.
+After setup, the tracker and tests run offline. The tracker reads the committed survey. Tests check the experiment manifests and challenge safeguards without downloading paintings. See [reproduction instructions](experiments/README.md) for the full pipeline.
 
-Software is Apache-2.0 ([LICENSE](LICENSE)). Documentation, protocols, manifests and schemas are CC BY 4.0 ([LICENSE-DOCS.md](LICENSE-DOCS.md)). Artwork imagery has separate rights.
+## Where the research stands
 
-## Getting involved
-Art historians, conservators, statisticians, computer vision researchers and developers are welcome. Open an issue to discuss datasets, methodology or implementation.
+**v0.1 research foundation.** The Python research tools, five museum adapters and three experiment reports are available. The [roadmap](ROADMAP.md) puts independent validation before a gallery or comparator.
+
+[The Vermeer question](case_studies/vermeer/README.md) remains locked. The pilot contains no Vermeer paintings. The [feasibility checks](RESEARCH_PROTOCOL.md) include testing whether a method can distinguish a master from a workshop. No authentication service or attribution verdict is available.
+
+## Project guide
+
+- [Research protocol](RESEARCH_PROTOCOL.md) · [Design decisions](docs/decisions/) · [Build specification](BUILD_SPEC.md)
+- [Data and image rights](DATA_POLICY.md) · [Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
+- [Changelog](CHANGELOG.md) · [Citation](CITATION.cff) · [Contributors](https://github.com/richchips/the-artists-hand/graphs/contributors)
+
+Code is [Apache 2.0](LICENSE). Project documentation, schemas and original data descriptions are [CC BY 4.0](LICENSE-DOCS.md). Images and third-party metadata retain their source terms. Cite the commit used and credit the holding institutions.

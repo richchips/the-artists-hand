@@ -1,0 +1,26 @@
+name: Bug or reproduction failure
+description: Report an unexpected result, broken setup or mismatch with a published report.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: For vulnerabilities use private security reporting. Remove secrets, private paths and image files.
+  - type: input
+    id: environment
+    attributes:
+      label: Commit, operating system and Python version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the dataset version and command where applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed results
+    validations:
+      required: true

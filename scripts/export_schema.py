@@ -17,6 +17,12 @@ SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schemas" / "artwork_reco
 
 def render() -> str:
     schema = DatasetManifest.model_json_schema()
+    # Pydantic versions emit either 0 or 0.0 for the same positive float bound.
+    for model in schema.get("$defs", {}).values():
+        for field in model.get("properties", {}).values():
+            for variant in field.get("anyOf", [field]):
+                if variant.get("exclusiveMinimum") == 0:
+                    variant["exclusiveMinimum"] = 0
     return json.dumps(schema, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 

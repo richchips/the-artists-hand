@@ -68,7 +68,7 @@ apps/api/        (stage 2)
 notebooks/
 .github/workflows/
 ```
-Only `artist_hand/datasets`, `artist_hand/preprocessing`, `schemas`, `tests` and `docs/decisions` exist so far.
+The Python pipeline and pilot reports are implemented. See the [roadmap](ROADMAP.md) for current milestones. The static viewer and interactive service are planned.
 
 ## UX
 Museum conservation lab meets editorial art publication: ivory, charcoal, muted bronze, forest green, artwork-led, restrained graphics, accessible contrast and keyboard navigation. No misleading confidence gauges. Tagline: Every artist leaves a trace.

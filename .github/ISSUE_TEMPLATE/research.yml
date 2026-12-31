@@ -1,0 +1,22 @@
+name: Research proposal
+description: Propose a method, comparison group, source or replication.
+title: "[Research] "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question and supporting references
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Evidence and method
+      description: Explain the sample, rights, controls, possible confounds and limits on interpretation.
+    validations:
+      required: true
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: What result would change your conclusion?
+      description: Distinguish prior observations from planned tests. Leave challenge works locked.

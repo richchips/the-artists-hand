@@ -1,0 +1,37 @@
+name: Museum record or correction
+description: Suggest one institutional record, flag a duplicate or correct rights metadata.
+title: "[Museum] "
+body:
+  - type: markdown
+    attributes:
+      value: Use public metadata only. Do not download or attach images or private correspondence.
+  - type: input
+    id: object
+    attributes:
+      label: Holding institution and accession number
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Institutional object URL and retrieval date
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Title, exact attribution and dimensions
+      description: Include units and measurement basis. Mark missing information unknown.
+    validations:
+      required: true
+  - type: textarea
+    id: rights
+    attributes:
+      label: Image rights and evidence
+      description: Link to the image terms or state unknown. Include any published pixel dimensions.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Possible loans, duplicates, corrections or concerns

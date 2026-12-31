@@ -41,7 +41,7 @@ SELECT ?p ?artist ?coll ?collLabel (SAMPLE(?img) AS ?image) (SAMPLE(?h) AS ?heig
 } GROUP BY ?p ?artist ?coll ?collLabel
 """.replace("ARTIST_IDS", " ".join(f"wd:{qid}" for qid in ARTISTS))
 HEADERS = {
-    "User-Agent": "the-artists-hand/0.0.1 (+https://github.com/richchips/the-artists-hand)",
+    "User-Agent": "the-artists-hand/0.1.0 (+https://github.com/richchips/the-artists-hand)",
     "Accept": "application/sparql-results+json",
 }
 
